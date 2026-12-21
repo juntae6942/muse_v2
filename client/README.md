@@ -2,7 +2,7 @@
 
 [MUSEE-kopis/front](https://github.com/MUSEE-kopis/front) 웹 디자인을 바탕으로 만드는 모바일 앱입니다.
 
-- Expo SDK 58 · React Native 0.88 · TypeScript
+- iOS 전용 · Expo SDK 58 · React Native 0.88 · TypeScript
 - 라우팅: Expo Router (`src/app` 파일 기반)
 - 상태: Redux Toolkit + redux-persist (AsyncStorage)
 - API: axios (`src/api`), 경로는 `src/constants/api.ts`
@@ -12,8 +12,10 @@
 ```bash
 npm install
 cp .env.example .env      # EXPO_PUBLIC_API_BASE_URL=http://<PC IP>:8080
-npx expo start
+npx expo start            # 터미널에서 i 를 누르면 iOS 시뮬레이터, 또는 iPhone 의 Expo Go 로 QR 스캔
 ```
+
+iOS 시뮬레이터는 macOS + Xcode 가 필요합니다. 네이티브 모듈을 추가한 뒤에는 Expo Go 대신 `npx expo run:ios` 로 개발 빌드를 써야 합니다.
 
 실기기에서는 `localhost` 가 폰 자신을 가리키므로, 백엔드 주소에 PC 의 LAN IP 를 넣어야 합니다.
 

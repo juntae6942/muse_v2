@@ -3,6 +3,9 @@
     "name": "Musee",
     "slug": "musee",
     "version": "1.0.0",
+    "platforms": [
+      "ios"
+    ],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "musee",
@@ -10,17 +13,6 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.musee.app"
-    },
-    "android": {
-      "package": "com.musee.app",
-      "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/icon.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",

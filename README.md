@@ -35,7 +35,7 @@ cd back
 cd client
 npm install
 cp .env.example .env   # EXPO_PUBLIC_API_BASE_URL 설정
-npx expo start         # Expo Go 앱 또는 iOS/Android 시뮬레이터에서 실행
+npx expo start         # Expo Go(iPhone) 또는 iOS 시뮬레이터에서 실행 (i 키)
 ```
 자세한 내용은 [client/README.md](client/README.md) 참고
 
