@@ -1,0 +1,79 @@
+# Musee client (React Native)
+
+[MUSEE-kopis/front](https://github.com/MUSEE-kopis/front) 웹 디자인을 바탕으로 만드는 모바일 앱입니다.
+
+- Expo SDK 58 · React Native 0.88 · TypeScript
+- 라우팅: Expo Router (`src/app` 파일 기반)
+- 상태: Redux Toolkit + redux-persist (AsyncStorage)
+- API: axios (`src/api`), 경로는 `src/constants/api.ts`
+
+## 실행
+
+```bash
+npm install
+cp .env.example .env      # EXPO_PUBLIC_API_BASE_URL=http://<PC IP>:8080
+npx expo start
+```
+
+실기기에서는 `localhost` 가 폰 자신을 가리키므로, 백엔드 주소에 PC 의 LAN IP 를 넣어야 합니다.
+
+```bash
+npm run lint        # ESLint
+npm run typecheck   # tsc --noEmit
+```
+
+## 폴더 구조
+
+```
+src/
+├── app/                      # 화면(라우트). 파일 하나 = 화면 하나
+│   ├── _layout.tsx           # 폰트 로딩, Redux Provider, 로그인 가드
+│   ├── (tabs)/               # 하단 탭: 홈 · 검색 · 티켓북 · 마이페이지
+│   ├── login.tsx
+│   ├── oauth/redirected/kakao.tsx
+│   ├── performance/[performanceId].tsx
+│   ├── ticket-book/...
+│   └── shared/...
+├── api/                      # 백엔드 호출 함수
+├── components/
+│   ├── common/               # Text, Button, Input, Header ...
+│   └── icons/                # react-native-svg 아이콘
+├── constants/                # colors, typography, api, content
+├── hooks/
+└── store/                    # Redux store, slices
+assets/
+├── fonts/                    # Pretendard (OFL)
+├── images/                   # 로그인/티켓북 이미지 (웹 public/assets 에서 가져옴)
+└── icons/                    # 웹 src/assets/icons 의 SVG/PNG 원본
+```
+
+## 웹 → 모바일 화면 매핑
+
+| 웹 경로 | 웹 파일 | 모바일 라우트 | 상태 |
+| --- | --- | --- | --- |
+| `/login` | `pages/Login.jsx` | `login` | ✅ 이식 |
+| `/oauth/redirected/kakao` | `KakaoRedirectPage.jsx` | `oauth/redirected/kakao` | ✅ 로직 이식 (로그인 방식은 아래 TODO) |
+| `/` | `pages/Main.jsx` | `(tabs)/index` | 뼈대 |
+| `/search` | `pages/Search.jsx` | `(tabs)/search` | 뼈대 |
+| `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | 뼈대 |
+| `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | 뼈대 |
+| `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | 뼈대 |
+| `/favorite` | `pages/Favorite.jsx` | `favorite` | 뼈대 |
+| `/onboarding` | `pages/Onboarding.jsx` | `onboarding` | 뼈대 |
+| `/preference` | `pages/Preference.jsx` | `preference` | 뼈대 |
+| `/book-detail/:id` | `pages/TicketBookDetail.jsx` | `ticket-book/[ticketBookId]` | 뼈대 |
+| `/create-book/:id` | `pages/CreateBook.jsx` | `ticket-book/create/[performanceId]` | 뼈대 |
+| `/search-cast-member/:id` | `pages/SearchCastMembers.jsx` | `ticket-book/cast-search/[performanceId]` | 뼈대 |
+| `/ticketBooks/share/:id` | `pages/SharedBook.jsx` | `shared/[id]` | 뼈대 |
+| `/shared-book-detail/:id` | `pages/SharedTicketBookDetail.jsx` | `shared/book/[ticketBookId]` | 뼈대 |
+
+웹과 달라진 점
+- 공연 상세는 웹에서 `/detail` + location state 로 넘겼지만, 모바일은 `performance/[performanceId]` 경로 파라미터로 받습니다.
+- 포스터 이미지는 blob 대신 `getPosterSource()` 로 URL + 토큰 헤더를 `expo-image` 에 넘깁니다.
+- SVG 아이콘은 `react-native-svg` 컴포넌트로 옮기거나(`components/icons`), `expo-image` 로 바로 띄울 수 있습니다.
+
+## TODO
+
+- [ ] 카카오 로그인: 웹은 페이지 리다이렉트 방식이라 모바일에서는 `expo-auth-session`/`expo-web-browser` 또는 카카오 네이티브 SDK 중 선택 필요. 백엔드 redirect URI 를 `musee://oauth/redirected/kakao` 로 받을 수 있게 맞춰야 함
+- [ ] 토큰을 `expo-secure-store` 로 옮길지 검토 (현재는 웹과 같이 persist 스토어에 보관)
+- [ ] 나머지 화면 이식

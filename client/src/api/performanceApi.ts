@@ -1,0 +1,28 @@
+import { PERFORMANCE_URL, USER_GENRE_URL } from '@/constants/api';
+
+import { authorizedImageSource, del, get, post } from './base';
+
+export const getPopularPerformanceApi = () => get(PERFORMANCE_URL.popular);
+export const getRecommendPerformanceApi = () => get(PERFORMANCE_URL.recommend);
+export const getRandomPerformanceApi = () => get(PERFORMANCE_URL.random);
+export const getCustomPerformanceApi = () => get(PERFORMANCE_URL.custom);
+export const getDetailPerformanceApi = (performanceId: number | string) =>
+  get(PERFORMANCE_URL.detail(performanceId));
+
+export const getPerformanceLikedApi = (performanceId: number | string) =>
+  get(PERFORMANCE_URL.like(performanceId));
+export const postLikePerformanceApi = (performanceId: number | string) =>
+  post(PERFORMANCE_URL.like(performanceId));
+export const deleteLikePerformanceApi = (performanceId: number | string) =>
+  del(PERFORMANCE_URL.like(performanceId));
+export const getMyLikePerformanceApi = () => get(PERFORMANCE_URL.myLike);
+
+export const getPosterSource = (performanceId: number | string) =>
+  authorizedImageSource(PERFORMANCE_URL.poster(performanceId));
+
+export const getSearchPerformanceApi = (keyword: string) =>
+  get(PERFORMANCE_URL.search, { params: { keyword } });
+
+export const getOnboardingPerformanceApi = () => get(USER_GENRE_URL.onboarding);
+export const postOnboardingPerformanceApi = (data: unknown) =>
+  post(USER_GENRE_URL.onboarding, data);
