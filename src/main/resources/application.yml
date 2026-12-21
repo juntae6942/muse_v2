@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: muse
+  config:
+    # 프로젝트 루트의 .env 파일을 읽어 환경변수처럼 사용한다 (파일이 없으면 무시).
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:muse}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_MAX_POOL_SIZE:40}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  servlet:
+    multipart:
+      max-file-size: ${MAX_FILE_SIZE:10MB}
+      max-request-size: ${MAX_REQUEST_SIZE:10MB}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  secret-key: ${JWT_SECRET_KEY}
+  access-token-expiration-day: ${JWT_ACCESS_TOKEN_EXPIRATION_DAY:10}
+
+oauth:
+  kakao:
+    client-id: ${KAKAO_CLIENT_ID}
+    client-secret: ${KAKAO_CLIENT_SECRET}
+    redirect-uri: ${KAKAO_REDIRECT_URI}
+    scope: ${KAKAO_SCOPE:account_email,profile_nickname}
+
+# KOPIS Open API
+# PerformanceService가 KOPIS_API_KEY(.env에서 직접 읽음), API_URL, API_URL_BOX_OFFICE 를 참조한다.
+API_URL: ${KOPIS_API_URL:http://www.kopis.or.kr/openApi/restful/pblprfr}
+API_URL_BOX_OFFICE: ${KOPIS_API_URL_BOX_OFFICE:http://www.kopis.or.kr/openApi/restful/boxoffice}
+
+cloud:
+  aws:
+    credentials:
+      access-key: ${AWS_ACCESS_KEY}
+      secret-key: ${AWS_SECRET_KEY}
+    region:
+      static: ${AWS_REGION:ap-northeast-2}
+    s3:
+      bucketName: ${AWS_S3_BUCKET}
+    stack:
+      auto: false
+
+front:
+  url: ${FRONT_URL:http://localhost:3000/}
+
+tier:
+  newbie: ${TIER_IMAGE_NEWBIE}
+  lover: ${TIER_IMAGE_LOVER}
+  mania: ${TIER_IMAGE_MANIA}
+
+logging:
+  level:
+    com.amazonaws.util.EC2MetadataUtils: error
+    com.amazonaws.internal.InstanceMetadataServiceResourceFetcher: error
