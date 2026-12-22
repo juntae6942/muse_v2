@@ -52,7 +52,6 @@ public class OauthController {
         log.info(oauthServerType.name());
         String redirectUrl = oauthService.getAuthCodeRequestUrl(oauthServerType);
         response.sendRedirect(redirectUrl);
-        log.info(redirectUrl);
         return ResponseEntity.ok().build();
     }
 
@@ -93,7 +92,6 @@ public class OauthController {
     ) {
         LoginDto login = oauthService.login(oauthServerType, code);
         String token = jwtService.createToken(login.id());
-        log.info("token = {}", token);
         return ResponseEntity.ok().body(new LoginResponse(token, login.isNewUser()));
     }
 
