@@ -9,11 +9,11 @@ import { CURATION_FEED } from '@/constants/content';
 import { useHomePerformances } from '@/hooks/useHomePerformances';
 import { useAppSelector } from '@/store/store';
 
-// 웹 pages/Main.jsx. 웹의 세 번째 목록(curation3)은 백엔드에 /performances/custom 이 없어 제외
+// 웹 pages/Main.jsx. 웹의 세 번째 목록(curation3)은 백엔드에 /performances/custom 이 없어 예매 순위로 대신함
 export default function HomeScreen() {
   const username = useAppSelector((state) => state.user.value.username);
-  const { status, recommended, random, refreshing, refresh } = useHomePerformances();
-  const isEmpty = recommended.length === 0 && random.length === 0;
+  const { status, recommended, popular, random, refreshing, refresh } = useHomePerformances();
+  const isEmpty = recommended.length === 0 && popular.length === 0 && random.length === 0;
 
   return (
     <ScrollView
@@ -40,6 +40,9 @@ export default function HomeScreen() {
               title={`${username || '회원'}${CURATION_FEED.curation1.title}`}
               performances={recommended}
             />
+          )}
+          {popular.length > 0 && (
+            <PerformanceCarousel title={CURATION_FEED.popular.title} performances={popular} />
           )}
           {random.length > 0 && (
             <PerformanceCarousel title={CURATION_FEED.curation2.title} performances={random} />
