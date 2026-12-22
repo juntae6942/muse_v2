@@ -61,7 +61,7 @@ assets/
 | `/search` | `pages/Search.jsx` | `(tabs)/search` | 뼈대 |
 | `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | 뼈대 |
 | `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | 뼈대 |
-| `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | 뼈대 |
+| `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | ✅ 이식 |
 | `/favorite` | `pages/Favorite.jsx` | `favorite` | 뼈대 |
 | `/onboarding` | `pages/Onboarding.jsx` | `onboarding` | 뼈대 |
 | `/preference` | `pages/Preference.jsx` | `preference` | 뼈대 |

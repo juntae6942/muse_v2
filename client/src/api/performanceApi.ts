@@ -11,15 +11,22 @@ export interface Performance {
   venue: string;
 }
 
+export interface PerformanceDetail extends Performance {
+  performanceTime: string | null;
+  limitAge: string | null;
+  castMembers: { name: string }[];
+  entertainment: string | null;
+}
+
 export const getPopularPerformanceApi = () => get(PERFORMANCE_URL.popular);
 export const getRecommendPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.recommend);
 export const getRandomPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.random);
 export const getCustomPerformanceApi = () => get(PERFORMANCE_URL.custom);
 export const getDetailPerformanceApi = (performanceId: number | string) =>
-  get(PERFORMANCE_URL.detail(performanceId));
+  get<PerformanceDetail>(PERFORMANCE_URL.detail(performanceId));
 
 export const getPerformanceLikedApi = (performanceId: number | string) =>
-  get(PERFORMANCE_URL.like(performanceId));
+  get<boolean>(PERFORMANCE_URL.like(performanceId));
 export const postLikePerformanceApi = (performanceId: number | string) =>
   post(PERFORMANCE_URL.like(performanceId));
 export const deleteLikePerformanceApi = (performanceId: number | string) =>
