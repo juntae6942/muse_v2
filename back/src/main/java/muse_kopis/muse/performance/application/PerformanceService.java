@@ -1,6 +1,5 @@
 package muse_kopis.muse.performance.application;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import jakarta.transaction.Transactional;
@@ -8,14 +7,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.chrono.ChronoLocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
 import muse_kopis.muse.auth.oauth.domain.OauthMemberRepository;
@@ -23,18 +22,10 @@ import muse_kopis.muse.common.api.FetchFailException;
 import muse_kopis.muse.common.performance.NotFoundPerformanceException;
 import muse_kopis.muse.performance.domain.Performance;
 import muse_kopis.muse.performance.domain.PerformanceRepository;
-import muse_kopis.muse.actor.domain.CastMember;
-import muse_kopis.muse.actor.domain.CastMemberRepository;
 import muse_kopis.muse.performance.domain.dto.Boxofs;
 import muse_kopis.muse.performance.domain.dto.Boxofs.Boxof;
-import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse.Detail;
-import muse_kopis.muse.performance.domain.dto.KOPISPerformanceResponse;
-import muse_kopis.muse.performance.domain.dto.KOPISPerformanceResponse.DB;
-import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse;
 import muse_kopis.muse.performance.domain.dto.PerformanceResponse;
-import muse_kopis.muse.genre.domain.Genre;
 import muse_kopis.muse.genre.domain.GenreRepository;
-import muse_kopis.muse.genre.domain.GenreType;
 import muse_kopis.muse.usergenre.domain.UserGenre;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
 import org.apache.commons.text.similarity.LevenshteinDistance;
@@ -53,14 +44,10 @@ public class PerformanceService {
     @Value("${KOPIS_API_KEY}")
     private String kopisKey;
 
-    @Value("${API_URL}")
-    private String API_URL;
-
     @Value("${API_URL_BOX_OFFICE}")
     private String API_URL_BOX_OFFICE;
 
     private final PerformanceRepository performanceRepository;
-    private final CastMemberRepository castMemberRepository;
     private final UserGenreRepository userGenreRepository;
     private final OauthMemberRepository oauthMemberRepository;
     private final GenreRepository genreRepository;
@@ -70,18 +57,15 @@ public class PerformanceService {
     private final static String UPCOMING = "공연예정";
     private final static String COMPLETE = "공연완료";
     private final static String GENRE = "GGGA";
-    private final static String BLANK_OR_COMMA = "[,\\s]+";
     public static final String BLANK_OR_PARENTHESIS = "[\\s()]";
 
     public PerformanceService(
             PerformanceRepository performanceRepository,
-            CastMemberRepository castMemberRepository,
             UserGenreRepository userGenreRepository,
             OauthMemberRepository oauthMemberRepository,
             GenreRepository genreRepository
     ) {
         this.performanceRepository = performanceRepository;
-        this.castMemberRepository = castMemberRepository;
         this.userGenreRepository = userGenreRepository;
         this.oauthMemberRepository = oauthMemberRepository;
         this.genreRepository = genreRepository;
@@ -112,47 +96,9 @@ public class PerformanceService {
     }
 
     @Transactional
-    public void fetchPerformances(String startDate, String endDate, String currentPage, String rows, String state, String genre)
-        throws JsonProcessingException {
-        String url = API_URL + "?service=" + kopisKey + "&stdate=" + startDate + "&eddate=" + endDate +
-                "&cpage=" + currentPage + "&rows=" + rows + "&prfstate=" + state+"&shcate=" + genre;
-        log.info("데이터 요청 {}, {}", currentPage, state);
-        String response = restTemplate.getForObject(url, String.class);
-        try {
-            KOPISPerformanceResponse KOPISPerformanceResponse = xmlMapper.readValue(response, KOPISPerformanceResponse.class);
-            saveAllPerformance(KOPISPerformanceResponse);
-            log.info("저장 완료 {}, {}", currentPage, state);
-        } catch (Exception e) {
-            throw new FetchFailException("데이터 패치에 실패했습니다.");
-        }
-    }
-
-    private void saveAllPerformance(KOPISPerformanceResponse KOPISPerformanceResponse) throws JsonProcessingException {
-        List<DB> list = Optional.ofNullable(KOPISPerformanceResponse.db()).orElse(Collections.emptyList());
-        for (DB db : list) {
-            String performanceId = db.mt20id();
-            KOPISPerformanceDetailResponse performanceResponse = fetchPerformanceDetail(performanceId);
-            if(performanceResponse.detail().isEmpty()) {
-                return;
-            }
-            Detail performanceDetail = performanceResponse.detail().getFirst();
-            Performance performance = Performance.from(performanceDetail);
-            performanceRepository.save(performance);
-            List<CastMember> castMembers = Arrays.stream(performanceDetail.crews().split(BLANK_OR_COMMA))
-                    .map(String::trim)
-                    .map(name -> name.endsWith("등") ? name.substring(0, name.length() - 1).trim() : name)
-                    .filter(name -> !name.isEmpty())  // 빈 문자열 필터링
-                    .map(name -> new CastMember(name.replace("\"",""), "", performance, ""))
-                    .toList();
-            castMemberRepository.saveAll(castMembers);
-        }
-    }   // 동명이인 방지를 위한 actorId 생김에 따른 수정 필요
-
-    @Transactional
     public List<PerformanceResponse> fetchPopularPerformance() {
         String url = API_URL_BOX_OFFICE + "?service=" + kopisKey + "&stdate="+ LocalDate.now().minusDays(31).format(DateTimeFormatter.ofPattern("yyyyMMdd"))+ "&eddate=" + LocalDate.now()
                 .format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "&catecode=" + GENRE;
-        log.info("url = {}", url);
         String response = restTemplate.getForObject(url, String.class);
         log.info("{}", LocalDate.now());
         try {
@@ -177,54 +123,31 @@ public class PerformanceService {
         }
     }
 
-    private KOPISPerformanceDetailResponse fetchPerformanceDetail(String performanceId) throws JsonProcessingException {
-        String url = API_URL + "/" + performanceId +"?service="+kopisKey;
-        String response = restTemplate.getForObject(url, String.class);
-        return xmlMapper.readValue(response, KOPISPerformanceDetailResponse.class);
-    }
-
     @Transactional
     public List<PerformanceResponse> recommendPerformance(Long memberId) {
         OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
         UserGenre userGenre = userGenreRepository.getUserGenreByOauthMember(oauthMember);
-        GenreType favorite = userGenre.favorite();
-        GenreType second = userGenre.second();
-        GenreType third = userGenre.third();
-        List<Performance> result = performanceRepository.findAllByGenreType(favorite).stream()
+        // 취향 분석 전이면 장르가 null 이라 제외한다 (null 로 조회하면 장르 미분류 공연이 추천됨)
+        return Stream.of(userGenre.favorite(), userGenre.second(), userGenre.third())
+                .filter(Objects::nonNull)
                 .distinct()
-                .filter(performance -> performance.getState().equals(CURRENT))
-                .collect(Collectors.toList());
-        fillPerformanceList(result, second);
-        fillPerformanceList(result, third);
-        return result.stream()
-                .map(PerformanceResponse::from)
+                .flatMap(genre -> performanceRepository.findAllByGenreType(genre).stream())
+                .filter(performance -> CURRENT.equals(performance.getState()))
                 .limit(7)
+                .map(PerformanceResponse::from)
                 .toList();
-    }
-
-    private void fillPerformanceList(List<Performance> result, GenreType genre) {
-        List<Performance> performances = performanceRepository.findAllByGenreType(genre);
-        if (result.size() < 7 && !performances.isEmpty()) {
-            result.addAll(performances.stream()
-                    .distinct()
-                    .filter(p -> p.getState().equals(CURRENT))
-                    .limit(7 - result.size())
-                    .toList());
-        }
     }
 
     @Transactional
     public Set<PerformanceResponse> getRandomPerformance(Long memberId) {
         oauthMemberRepository.getByOauthMemberId(memberId);
-        List<Performance> performances = performanceRepository.findAllByState(CURRENT);
-        Set<PerformanceResponse> responses = new HashSet<>();
-        while (responses.size() < 7){
-            if (!performances.isEmpty()) {
-                Random random = new Random();
-                responses.add(PerformanceResponse.from(performances.get(random.nextInt(performances.size()))));
-            }
-        }
-        return responses;
+        // 공연중인 작품이 7개 미만이면 있는 만큼만 반환
+        List<Performance> performances = new ArrayList<>(performanceRepository.findAllByState(CURRENT));
+        Collections.shuffle(performances);
+        return performances.stream()
+                .limit(7)
+                .map(PerformanceResponse::from)
+                .collect(Collectors.toSet());
     }
 
     public ByteArrayResource getPosterImage(Long performanceId) {

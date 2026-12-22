@@ -1,25 +1,20 @@
 package muse_kopis.muse.performance.presentation;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.Auth;
 import muse_kopis.muse.performance.application.PerformanceService;
-import muse_kopis.muse.performance.domain.dto.PerformanceRequest;
 import muse_kopis.muse.performance.domain.dto.PerformanceResponse;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -115,55 +110,5 @@ public class PerformanceController {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.valueOf("image/gif"));
         return ResponseEntity.ok().headers(headers).body(image);
-    }
-
-//    @PostConstruct
-    public void init() {
-        log.info("Initialization started");
-        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
-        for (int i = 1; i < 10; i++) {
-            final int currentPage = i;
-            log.info("Processing page: " + currentPage);
-            if (i < 3) {
-                executorService.submit(() -> {
-                    try {
-                        performanceService.fetchPerformances("20180101", "20241231",
-                                String.valueOf(currentPage), "100", "02", "GGGA");
-                    } catch (JsonProcessingException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
-            }
-            if (i < 9) {
-                executorService.submit(() -> {
-                    try {
-                        performanceService.fetchPerformances("20180101", "20241231",
-                                String.valueOf(currentPage), "200", "03", "GGGA");
-                    } catch (JsonProcessingException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
-            }
-            if (i < 5) {
-                executorService.submit(() -> {
-                    try {
-                        performanceService.fetchPerformances("20180101", "20241231",
-                                String.valueOf(currentPage), "100", "01", "GGGA");
-                    } catch (JsonProcessingException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
-            }
-        }
-        log.info("Initialization ended");
-    }
-
-    // KOPIS 전체 공연 목록 저장
-//    @GetMapping("/kopis")
-    public ResponseEntity<Void> getPerformances(@ModelAttribute PerformanceRequest performanceRequest)
-            throws JsonProcessingException {
-        performanceService.fetchPerformances(performanceRequest.startDate(), performanceRequest.endDate(), performanceRequest.currentPage(),
-                performanceRequest.rows(), performanceRequest.state(), performanceRequest.genre());
-        return ResponseEntity.ok().build();
     }
 }
