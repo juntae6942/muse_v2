@@ -6,6 +6,7 @@ export const API_BASE_URL =
 export const KAKAO_APP_REDIRECT_URI = 'musee://oauth/redirected/kakao';
 
 export const USER_GENRE_URL = {
+  genre: '/users/genre',
   onboarding: '/users/genre/onboarding',
 };
 

@@ -63,8 +63,8 @@ assets/
 | `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | ✅ 이식 |
 | `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | ✅ 이식 |
 | `/favorite` | `pages/Favorite.jsx` | `favorite` | ✅ 이식 |
-| `/onboarding` | `pages/Onboarding.jsx` | `onboarding` | 뼈대 |
-| `/preference` | `pages/Preference.jsx` | `preference` | 뼈대 |
+| `/onboarding` | `pages/Onboarding.jsx` | `onboarding` | ✅ 이식 |
+| `/preference` | `pages/Preference.jsx` | `preference` | ✅ 이식 (배우 등록 화면이 없어 "보고싶은 배우" 제외) |
 | `/book-detail/:id` | `pages/TicketBookDetail.jsx` | `ticket-book/[ticketBookId]` | ✅ 이식 |
 | `/create-book/:id` | `pages/CreateBook.jsx` | `ticket-book/create/[performanceId]` | ✅ 이식 |
 | `/search-cast-member/:id` | `pages/SearchCastMembers.jsx` | 작성 화면의 출연자 선택 창 | ✅ 이식 (배우 검색 API 가 없어 공연 출연진에서 고르거나 직접 추가) |

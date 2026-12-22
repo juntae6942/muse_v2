@@ -39,6 +39,8 @@ export const getPosterSource = (performanceId: number | string) =>
 export const getSearchPerformanceApi = (search: string) =>
   get<Performance[]>(PERFORMANCE_URL.search, { params: { search } });
 
-export const getOnboardingPerformanceApi = () => get(USER_GENRE_URL.onboarding);
-export const postOnboardingPerformanceApi = (data: unknown) =>
+// 좋아하는 장르(GENRE_MAP 의 키)를 순서대로 최대 3개
+export const getFavoriteGenresApi = () => get<string[]>(USER_GENRE_URL.genre);
+export const getOnboardingPerformanceApi = () => get<Performance[]>(USER_GENRE_URL.onboarding);
+export const postOnboardingPerformanceApi = (data: { username: string; performanceIds: number[] }) =>
   post(USER_GENRE_URL.onboarding, data);

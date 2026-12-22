@@ -52,6 +52,7 @@ export default function MypageScreen() {
     ]);
 
   const links = [
+    { title: '내 취향', onPress: () => router.push('/preference') },
     { title: '저장한 공연', onPress: () => router.push('/favorite') },
     { title: '문의하기', onPress: () => WebBrowser.openBrowserAsync(CONTACT_URL) },
     { title: '로그아웃', onPress: confirmLogout },
