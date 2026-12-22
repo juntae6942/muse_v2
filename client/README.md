@@ -58,7 +58,7 @@ assets/
 | `/login` | `pages/Login.jsx` | `login` | ✅ 이식 |
 | `/oauth/redirected/kakao` | `KakaoRedirectPage.jsx` | `oauth/redirected/kakao` | ✅ 이식 |
 | `/` | `pages/Main.jsx` | `(tabs)/index` | ✅ 이식 (`/performances/custom` 목록은 백엔드에 API 가 없어 제외) |
-| `/search` | `pages/Search.jsx` | `(tabs)/search` | 뼈대 |
+| `/search` | `pages/Search.jsx` | `(tabs)/search` | ✅ 이식 |
 | `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | 뼈대 |
 | `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | 뼈대 |
 | `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | ✅ 이식 |

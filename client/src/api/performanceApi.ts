@@ -18,7 +18,7 @@ export interface PerformanceDetail extends Performance {
   entertainment: string | null;
 }
 
-export const getPopularPerformanceApi = () => get(PERFORMANCE_URL.popular);
+export const getPopularPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.popular);
 export const getRecommendPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.recommend);
 export const getRandomPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.random);
 export const getCustomPerformanceApi = () => get(PERFORMANCE_URL.custom);
@@ -36,8 +36,8 @@ export const getMyLikePerformanceApi = () => get(PERFORMANCE_URL.myLike);
 export const getPosterSource = (performanceId: number | string) =>
   authorizedImageSource(PERFORMANCE_URL.poster(performanceId));
 
-export const getSearchPerformanceApi = (keyword: string) =>
-  get(PERFORMANCE_URL.search, { params: { keyword } });
+export const getSearchPerformanceApi = (search: string) =>
+  get<Performance[]>(PERFORMANCE_URL.search, { params: { search } });
 
 export const getOnboardingPerformanceApi = () => get(USER_GENRE_URL.onboarding);
 export const postOnboardingPerformanceApi = (data: unknown) =>
