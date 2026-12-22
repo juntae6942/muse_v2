@@ -14,7 +14,32 @@
 <br>
 
 ### ⚙️ STACK
-![Figma](https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB) ![Spring](https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white)
+![Figma](https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white) ![React Native](https://img.shields.io/badge/react_native-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB) ![Expo](https://img.shields.io/badge/expo-1C1E24?style=for-the-badge&logo=expo&logoColor=white) ![Spring](https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white)
+
+### 📁 STRUCTURE
+```
+muse_v2/
+├── back/     # Spring Boot API 서버 (Java 21, Gradle)
+└── client/   # React Native 모바일 앱 (Expo, Expo Router, TypeScript)
+```
+
+### 🚀 GETTING STARTED
+**back**
+```bash
+cp .env-sample .env    # 저장소 루트에서 실행, 값 채우기
+docker compose up -d   # 로컬 MySQL
+cd back
+./gradlew bootRun
+```
+
+**client**
+```bash
+cd client
+npm install
+cp .env.example .env   # EXPO_PUBLIC_API_BASE_URL 설정
+npx expo start         # Expo Go(iPhone) 또는 iOS 시뮬레이터에서 실행 (i 키)
+```
+자세한 내용은 [client/README.md](client/README.md) 참고
 
 ### ✨ TEAM MEMBER
 <table>

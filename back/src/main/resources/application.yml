@@ -2,8 +2,11 @@ spring:
   application:
     name: muse
   config:
-    # 프로젝트 루트의 .env 파일을 읽어 환경변수처럼 사용한다 (파일이 없으면 무시).
-    import: optional:file:.env[.properties]
+    # 저장소 루트의 .env 파일을 읽어 환경변수처럼 사용한다 (파일이 없으면 무시).
+    # 실행 위치가 저장소 루트(IDE)이면 .env, back/(./gradlew bootRun)이면 ../.env 가 읽힌다.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
 
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:muse}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8

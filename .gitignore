@@ -1,40 +1,17 @@
-HELP.md
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
+# 공통
+.DS_Store
+.idea/
 .vscode/
+*.log
 
-### Environment ###
+# 각 프로젝트별 ignore 는 back/.gitignore, client/.gitignore 참고
+
+# back/ 분리 이전에 루트에 생성된 Gradle 산출물
+/.gradle/
+/build/
+
+# 환경변수 (비밀값). 견본 파일만 커밋
 .env
+.env.*
+!.env.example
 !.env-sample
