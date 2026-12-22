@@ -7,15 +7,21 @@ import type { TicketBook } from '@/api/ticketBookApi';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Text } from '@/components/common/Text';
 import { EmptyTicketBook } from '@/components/icons/EmptyTicketBook';
-import { GRAY1, GRAY2, NAVY } from '@/constants/colors';
+import { GRAY1, GRAY2 } from '@/constants/colors';
+import { usePosterColor } from '@/hooks/usePosterColor';
+
+// 책등은 포스터 대표색으로 칠한다
+function Spine({ performanceId }: { performanceId: number }) {
+  const { color } = usePosterColor(performanceId);
+  return <View style={[styles.spine, { backgroundColor: color }]} />;
+}
 
 interface TicketBookListProps {
   ticketBooks: TicketBook[];
   onSelect: (id: number) => void;
 }
 
-// 웹 ticketBook/TicketBookList.jsx, TicketBookItem.jsx, EmptyTicketBookList.jsx.
-// 웹은 책등 색을 포스터에서 뽑지만, 앱에서는 티켓북 표지와 같은 남색으로 통일
+// 웹 ticketBook/TicketBookList.jsx, TicketBookItem.jsx, EmptyTicketBookList.jsx
 export function TicketBookList({ ticketBooks, onSelect }: TicketBookListProps) {
   return (
     <FlatList
@@ -36,7 +42,7 @@ export function TicketBookList({ ticketBooks, onSelect }: TicketBookListProps) {
       renderItem={({ item }) => (
         <Pressable accessibilityRole="button" style={styles.item} onPress={() => onSelect(item.id)}>
           <View style={styles.book}>
-            <View style={styles.spine} />
+            <Spine performanceId={item.performanceId} />
             <Image
               source={getPosterSource(item.performanceId)}
               recyclingKey={String(item.id)}
@@ -62,7 +68,6 @@ const styles = StyleSheet.create({
     width: 10,
     borderTopLeftRadius: 3,
     borderBottomLeftRadius: 3,
-    backgroundColor: NAVY,
   },
   poster: {
     flex: 1,
