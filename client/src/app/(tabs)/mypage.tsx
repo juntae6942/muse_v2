@@ -27,8 +27,9 @@ const TIER_IMAGE: Record<string, number> = {
 export default function MypageScreen() {
   const dispatch = useAppDispatch();
   const { username, userTier } = useAppSelector((state) => state.user.value);
-  const { handleLogout } = useAuth();
+  const { handleLogout, handleDeleteAccount } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // 등급은 티켓북을 쓰면 바뀌므로 들어올 때마다 새로 받는다. 실패하면 저장된 값을 그대로 보여준다
   useFocusEffect(
@@ -50,6 +51,27 @@ export default function MypageScreen() {
       { text: '취소', style: 'cancel' },
       { text: '로그아웃', style: 'destructive', onPress: handleLogout },
     ]);
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await handleDeleteAccount();
+      Alert.alert('탈퇴가 완료됐어요', '그동안 뮤즈를 이용해 주셔서 감사합니다.');
+    } catch {
+      setDeleting(false);
+      Alert.alert('탈퇴하지 못했어요', '잠시 후 다시 시도해 주세요.');
+    }
+  };
+
+  const confirmDeleteAccount = () =>
+    Alert.alert(
+      '정말 탈퇴하시겠어요?',
+      '티켓북과 후기, 사진, 저장한 공연, 취향 정보가 모두 삭제되고 되돌릴 수 없어요.',
+      [
+        { text: '취소', style: 'cancel' },
+        { text: '탈퇴', style: 'destructive', onPress: deleteAccount },
+      ],
+    );
 
   const links = [
     { title: '내 취향', onPress: () => router.push('/preference') },
@@ -85,6 +107,16 @@ export default function MypageScreen() {
             </Pressable>
           ))}
         </View>
+        <Pressable
+          accessibilityRole="button"
+          disabled={deleting}
+          hitSlop={12}
+          style={styles.deleteAccount}
+          onPress={confirmDeleteAccount}>
+          <Text size={12} color={GRAY5} style={styles.deleteAccountText}>
+            {deleting ? '탈퇴하는 중…' : '회원 탈퇴'}
+          </Text>
+        </Pressable>
       </ScrollView>
       {/* ScrollView 안에 두면 키보드가 떠 있을 때 첫 터치가 키보드만 닫는다 */}
       {editing && <NicknameDialog username={username} onClose={() => setEditing(false)} />}
@@ -97,6 +129,8 @@ const styles = StyleSheet.create({
   tier: { width: 179, height: 233 },
   name: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 },
   links: { width: '100%', marginTop: 40 },
+  deleteAccount: { alignSelf: 'flex-start', marginTop: 24 },
+  deleteAccountText: { textDecorationLine: 'underline' },
   link: {
     flexDirection: 'row',
     alignItems: 'center',

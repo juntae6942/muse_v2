@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { getOAuthKakaoApi, getUserInfoApi } from '@/api/authApi';
+import { deleteUserApi, getOAuthKakaoApi, getUserInfoApi } from '@/api/authApi';
 import { login, logout, setToken, type UserState } from '@/store/slices/userSlice';
 import { useAppDispatch } from '@/store/store';
 
@@ -30,5 +30,11 @@ export const useAuth = () => {
     dispatch(logout());
   };
 
-  return { handleOAuthKakao, handleLogout };
+  // 실패하면 그대로 던져서 화면이 안내한다
+  const handleDeleteAccount = async () => {
+    await deleteUserApi();
+    dispatch(logout());
+  };
+
+  return { handleOAuthKakao, handleLogout, handleDeleteAccount };
 };

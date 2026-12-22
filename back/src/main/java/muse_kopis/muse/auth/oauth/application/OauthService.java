@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import muse_kopis.muse.actor.domain.FavoriteActorRepository;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
 import muse_kopis.muse.auth.oauth.domain.OauthMemberRepository;
 import muse_kopis.muse.auth.oauth.domain.OauthServerType;
@@ -13,16 +14,15 @@ import muse_kopis.muse.auth.oauth.domain.authcode.AuthCodeRequestUrlProviderComp
 import muse_kopis.muse.auth.oauth.domain.client.OauthMemberClientComposite;
 import muse_kopis.muse.auth.oauth.domain.dto.LoginDto;
 import muse_kopis.muse.auth.oauth.domain.dto.UserInfo;
-import muse_kopis.muse.heart.domain.Heart;
 import muse_kopis.muse.heart.domain.HeartRepository;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
-import muse_kopis.muse.usergenre.application.UserGenreService;
-import muse_kopis.muse.ticketbook.domain.TicketBook;
 import muse_kopis.muse.ticketbook.domain.TicketBookRepository;
+import muse_kopis.muse.photo.application.PhotosDeletedEvent;
 import muse_kopis.muse.photo.domain.PhotoRepository;
-import org.apache.catalina.core.ApplicationPushBuilder;
+import muse_kopis.muse.review.domain.ReviewRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -36,7 +36,9 @@ public class OauthService {
     private final HeartRepository heartRepository;
     private final TicketBookRepository ticketBookRepository;
     private final PhotoRepository photoRepository;
+    private final ReviewRepository reviewRepository;
     private final UserGenreRepository userGenreRepository;
+    private final FavoriteActorRepository favoriteActorRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     public String getAuthCodeRequestUrl(OauthServerType oauthServerType, UUID state) {
@@ -74,18 +76,21 @@ public class OauthService {
         oauthMemberRepository.save(oauthMember);
     }
 
+    /**
+     * 회원과 회원이 남긴 데이터를 모두 지운다. 벌크 삭제는 cascade 를 타지 않으므로 외래 키를 가진 쪽부터 지운다.
+     * 사진 파일은 DB 삭제가 확정된 뒤 PhotoCleaner 가 지운다
+     */
+    @Transactional
     public void deleteUser(Long memberId) {
         OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
-        List<TicketBook> ticketBooks = ticketBookRepository.findAllByOauthMember(oauthMember);
-        List<Heart> hearts = heartRepository.findByOauthMember(oauthMember);
-        ticketBooks.forEach(ticketBook -> photoRepository
-                .deleteAll(
-                        photoRepository.findAllByTicketBook(ticketBook)
-                )
-        );
-        userGenreRepository.delete(userGenreRepository.getUserGenreByOauthMember(oauthMember));
-        heartRepository.deleteAll(hearts);
-        ticketBookRepository.deleteAll(ticketBooks);
+        List<String> photoUrls = photoRepository.findUrlsByOauthMember(oauthMember);
+        photoRepository.deleteAllByOauthMember(oauthMember);
+        ticketBookRepository.deleteAllByOauthMember(oauthMember);
+        reviewRepository.deleteAllByOauthMember(oauthMember);
+        heartRepository.deleteAllByOauthMember(oauthMember);
+        favoriteActorRepository.deleteAllByOauthMember(oauthMember);
+        userGenreRepository.deleteAllByOauthMember(oauthMember);
         oauthMemberRepository.delete(oauthMember);
+        eventPublisher.publishEvent(new PhotosDeletedEvent(photoUrls));
     }
 }
