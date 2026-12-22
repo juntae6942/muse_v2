@@ -1,3 +1,4 @@
+import { uuid } from 'expo';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -29,16 +30,19 @@ export default function LoginScreen() {
   const { handleOAuthKakao } = useAuth();
 
   // 카카오 → 백엔드(/oauth/redirected/kakao) → 앱 딥링크 순으로 돌아오며, 인증 창이 결과 URL 을 넘겨줌
+  // state 는 이 앱이 시작한 로그인의 결과가 맞는지 확인하는 일회용 값
   const handleLogin = async () => {
+    const state = uuid.v4().toLowerCase();
     const result = await WebBrowser.openAuthSessionAsync(
-      `${API_BASE_URL}/oauth/kakao`,
+      `${API_BASE_URL}/oauth/kakao?state=${state}`,
       KAKAO_APP_REDIRECT_URI,
     );
     // 사용자가 인증 창을 직접 닫은 경우
     if (result.type !== 'success') return;
 
-    const { code, error } = Linking.parse(result.url).queryParams ?? {};
-    if (typeof code === 'string') {
+    const params = Linking.parse(result.url).queryParams ?? {};
+    const { code, error } = params;
+    if (typeof code === 'string' && params.state === state) {
       await handleOAuthKakao(code);
     } else if (error !== 'access_denied') {
       Alert.alert('로그인에 실패했어요', '잠시 후 다시 시도해 주세요.');

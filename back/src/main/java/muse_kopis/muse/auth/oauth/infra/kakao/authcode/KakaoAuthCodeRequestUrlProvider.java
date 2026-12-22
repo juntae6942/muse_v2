@@ -1,5 +1,7 @@
 package muse_kopis.muse.auth.oauth.infra.kakao.authcode;
 
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import muse_kopis.muse.auth.oauth.domain.OauthServerType;
 import muse_kopis.muse.auth.oauth.domain.authcode.AuthCodeRequestUrlProvider;
@@ -19,13 +21,14 @@ public class KakaoAuthCodeRequestUrlProvider implements AuthCodeRequestUrlProvid
     }
 
     @Override
-    public String provide() {
+    public String provide(UUID state) {
         return UriComponentsBuilder
                 .fromUriString("https://kauth.kakao.com/oauth/authorize")
                 .queryParam("response_type", "code")
                 .queryParam("client_id", kakaoOauthConfig.clientId())
                 .queryParam("redirect_uri", kakaoOauthConfig.redirectUri())
                 .queryParam("scope", String.join(",", kakaoOauthConfig.scope()))
+                .queryParamIfPresent("state", Optional.ofNullable(state))
                 .toUriString();
     }
 }

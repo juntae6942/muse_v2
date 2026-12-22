@@ -1,25 +1,11 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { Redirect } from 'expo-router';
 
-import { NAVY } from '@/constants/colors';
-import { useAuth } from '@/hooks/useAuth';
+import { useAppSelector } from '@/store/store';
 
-// musee://oauth/redirected/kakao?code=... 딥링크로 들어오는 카카오 로그인 콜백
+// 로그인 결과는 login.tsx 의 인증 창이 직접 받는다. 이 딥링크가 밖에서 열렸다면
+// 앱이 시작한 로그인이 아니므로 code 를 쓰지 않는다 (남의 계정으로 로그인시키는 링크 방지)
 export default function KakaoRedirectScreen() {
-  const { code } = useLocalSearchParams<{ code?: string }>();
-  const { handleOAuthKakao } = useAuth();
+  const isLoggedIn = useAppSelector((state) => Boolean(state.user.value.token));
 
-  useEffect(() => {
-    if (code) {
-      handleOAuthKakao(code);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code]);
-
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator color={NAVY} />
-    </View>
-  );
+  return <Redirect href={isLoggedIn ? '/' : '/login'} />;
 }

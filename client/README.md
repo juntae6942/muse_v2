@@ -72,7 +72,7 @@ assets/
 | `/shared-book-detail/:id` | `pages/SharedTicketBookDetail.jsx` | `shared/book/[ticketBookId]` | ✅ 이식 |
 
 웹과 달라진 점
-- 카카오 로그인은 `expo-web-browser` 인증 창으로 엽니다. 카카오는 http/https Redirect URI 만 허용하므로 백엔드 `/oauth/redirected/kakao` 가 콜백을 받아 `musee://oauth/redirected/kakao` 로 넘깁니다. 앱 scheme 이 필요하므로 Expo Go 대신 `npx expo run:ios` 개발 빌드로 테스트합니다.
+- 카카오 로그인은 `expo-web-browser` 인증 창으로 엽니다. 카카오는 http/https Redirect URI 만 허용하므로 백엔드 `/oauth/redirected/kakao` 가 콜백을 받아 `musee://oauth/redirected/kakao` 로 넘깁니다. 로그인마다 만든 `state` 가 그대로 돌아왔는지 확인하고, 밖에서 열린 콜백 딥링크는 무시합니다. 앱 scheme 이 필요하므로 Expo Go 대신 `npx expo run:ios` 개발 빌드로 테스트합니다.
 - 공연 상세는 웹에서 `/detail` + location state 로 넘겼지만, 모바일은 `performance/[performanceId]` 경로 파라미터로 받습니다.
 - 공유 링크는 백엔드 `/share/{identifier}` 페이지 주소이고, 그 페이지의 버튼이 `musee://shared/{identifier}` 로 앱을 엽니다. "나만 보기" 티켓북은 공유되지 않습니다.
 - 포스터 이미지는 blob 대신 `getPosterSource()` 로 URL + 토큰 헤더를 `expo-image` 에 넘깁니다.
