@@ -60,9 +60,9 @@ assets/
 | `/` | `pages/Main.jsx` | `(tabs)/index` | ✅ 이식 (`/performances/custom` 목록은 백엔드에 API 가 없어 제외) |
 | `/search` | `pages/Search.jsx` | `(tabs)/search` | ✅ 이식 |
 | `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | ✅ 이식 (공유 버튼 제외) |
-| `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | 뼈대 |
+| `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | ✅ 이식 |
 | `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | ✅ 이식 |
-| `/favorite` | `pages/Favorite.jsx` | `favorite` | 뼈대 |
+| `/favorite` | `pages/Favorite.jsx` | `favorite` | ✅ 이식 |
 | `/onboarding` | `pages/Onboarding.jsx` | `onboarding` | 뼈대 |
 | `/preference` | `pages/Preference.jsx` | `preference` | 뼈대 |
 | `/book-detail/:id` | `pages/TicketBookDetail.jsx` | `ticket-book/[ticketBookId]` | ✅ 이식 |

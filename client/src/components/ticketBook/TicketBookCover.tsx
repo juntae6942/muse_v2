@@ -2,6 +2,7 @@ import { Image, ImageBackground } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { TicketBook } from '@/api/ticketBookApi';
+import { usePosterColor } from '@/hooks/usePosterColor';
 
 import { Receipt } from './Receipt';
 import { Ticket } from './Ticket';
@@ -28,11 +29,13 @@ interface TicketBookCoverProps {
 // 웹 bookDetail/TicketBook.jsx: 티켓북 위에 사진, 영수증, 티켓을 올려 둔 모습. 누르면 크게 보인다
 export function TicketBookCover({ ticketBook, onOpen }: TicketBookCoverProps) {
   const { photos, performanceId } = ticketBook;
+  const { color } = usePosterColor(performanceId);
 
   return (
     <ImageBackground
       source={require('../../../assets/images/ticketbook/TicketBookCover.png')}
       style={styles.cover}>
+      <View style={[styles.spine, { backgroundColor: color }]} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={photos.length ? `사진 ${photos.length}장` : '사진 없음'}
@@ -70,6 +73,16 @@ export function TicketBookCover({ ticketBook, onOpen }: TicketBookCoverProps) {
 
 const styles = StyleSheet.create({
   cover: { width: 312, height: 420 },
+  // 표지 이미지에 그려진 남색 책등 자리
+  spine: {
+    position: 'absolute',
+    left: 3,
+    top: 2,
+    width: 21,
+    height: 395,
+    borderTopLeftRadius: 3,
+    borderBottomLeftRadius: 3,
+  },
   photos: { position: 'absolute', left: 42, top: 65, width: 118, height: 148 },
   polaroid: { width: 100, height: 122, alignItems: 'center' },
   photo: { width: 80, height: 92, marginTop: 9 },

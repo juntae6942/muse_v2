@@ -31,7 +31,7 @@ export const postLikePerformanceApi = (performanceId: number | string) =>
   post(PERFORMANCE_URL.like(performanceId));
 export const deleteLikePerformanceApi = (performanceId: number | string) =>
   del(PERFORMANCE_URL.like(performanceId));
-export const getMyLikePerformanceApi = () => get(PERFORMANCE_URL.myLike);
+export const getMyLikePerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.myLike);
 
 export const getPosterSource = (performanceId: number | string) =>
   authorizedImageSource(PERFORMANCE_URL.poster(performanceId));
