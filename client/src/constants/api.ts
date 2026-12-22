@@ -17,6 +17,7 @@ export const PERFORMANCE_URL = {
   random: '/performances/random',
   recommend: '/performances/recommend',
   popular: '/performances/popular',
+  upcoming: '/performances/upcoming',
   like: (performanceId: number | string) => `/performances/${performanceId}/like`,
   myLike: '/performances/like',
   poster: (performanceId: number | string) => `/performances/poster/${performanceId}`,

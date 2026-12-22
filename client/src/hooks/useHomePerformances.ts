@@ -5,6 +5,7 @@ import {
   getPopularPerformanceApi,
   getRandomPerformanceApi,
   getRecommendPerformanceApi,
+  getUpcomingPerformanceApi,
   type Performance,
 } from '@/api/performanceApi';
 
@@ -12,16 +13,18 @@ type Status = 'loading' | 'ready' | 'error';
 
 // 한쪽 API 가 실패해도 나머지 목록은 보여주고, 모두 실패했을 때만 에러로 처리
 const fetchHome = async () => {
-  const [recommend, random] = await Promise.allSettled([
+  const [recommend, random, upcoming] = await Promise.allSettled([
     getRecommendPerformanceApi(),
     getRandomPerformanceApi(),
+    getUpcomingPerformanceApi(),
   ]);
   return {
-    status: (recommend.status === 'rejected' && random.status === 'rejected'
+    status: ([recommend, random, upcoming].every(({ status }) => status === 'rejected')
       ? 'error'
       : 'ready') as Status,
     recommended: recommend.status === 'fulfilled' ? recommend.value.data : [],
     random: random.status === 'fulfilled' ? random.value.data : [],
+    upcoming: upcoming.status === 'fulfilled' ? upcoming.value.data : [],
   };
 };
 
@@ -30,7 +33,8 @@ export const useHomePerformances = () => {
     status: Status;
     recommended: Performance[];
     random: Performance[];
-  }>({ status: 'loading', recommended: [], random: [] });
+    upcoming: Performance[];
+  }>({ status: 'loading', recommended: [], random: [], upcoming: [] });
   const [popular, setPopular] = useState<Performance[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 

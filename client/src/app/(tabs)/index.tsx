@@ -12,8 +12,8 @@ import { useAppSelector } from '@/store/store';
 // 웹 pages/Main.jsx. 웹의 세 번째 목록(curation3)은 백엔드에 /performances/custom 이 없어 예매 순위로 대신함
 export default function HomeScreen() {
   const username = useAppSelector((state) => state.user.value.username);
-  const { status, recommended, popular, random, refreshing, refresh } = useHomePerformances();
-  const isEmpty = recommended.length === 0 && popular.length === 0 && random.length === 0;
+  const { status, recommended, popular, random, upcoming, refreshing, refresh } = useHomePerformances();
+  const isEmpty = [recommended, popular, random, upcoming].every((list) => list.length === 0);
 
   return (
     <ScrollView
@@ -38,14 +38,31 @@ export default function HomeScreen() {
           {recommended.length > 0 && (
             <PerformanceCarousel
               title={`${username || '회원'}${CURATION_FEED.curation1.title}`}
+              kind="recommend"
               performances={recommended}
             />
           )}
           {popular.length > 0 && (
-            <PerformanceCarousel title={CURATION_FEED.popular.title} performances={popular} />
+            <PerformanceCarousel
+              title={CURATION_FEED.popular.title}
+              kind="popular"
+              performances={popular}
+            />
           )}
           {random.length > 0 && (
-            <PerformanceCarousel title={CURATION_FEED.curation2.title} performances={random} />
+            <PerformanceCarousel
+              title={CURATION_FEED.curation2.title}
+              kind="current"
+              performances={random}
+            />
+          )}
+          {upcoming.length > 0 && (
+            <PerformanceCarousel
+              title={CURATION_FEED.upcoming.title}
+              kind="upcoming"
+              performances={upcoming}
+              showOpening
+            />
           )}
           {/* KOPIS 이용 조건: 출처를 표시하지 않으면 API 제공이 중단될 수 있음 */}
           <Text size={10} color={GRAY5} style={styles.source}>
