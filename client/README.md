@@ -56,7 +56,7 @@ assets/
 | 웹 경로 | 웹 파일 | 모바일 라우트 | 상태 |
 | --- | --- | --- | --- |
 | `/login` | `pages/Login.jsx` | `login` | ✅ 이식 |
-| `/oauth/redirected/kakao` | `KakaoRedirectPage.jsx` | `oauth/redirected/kakao` | ✅ 로직 이식 (로그인 방식은 아래 TODO) |
+| `/oauth/redirected/kakao` | `KakaoRedirectPage.jsx` | `oauth/redirected/kakao` | ✅ 이식 |
 | `/` | `pages/Main.jsx` | `(tabs)/index` | 뼈대 |
 | `/search` | `pages/Search.jsx` | `(tabs)/search` | 뼈대 |
 | `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | 뼈대 |
@@ -72,12 +72,12 @@ assets/
 | `/shared-book-detail/:id` | `pages/SharedTicketBookDetail.jsx` | `shared/book/[ticketBookId]` | 뼈대 |
 
 웹과 달라진 점
+- 카카오 로그인은 `expo-web-browser` 인증 창으로 엽니다. 카카오는 http/https Redirect URI 만 허용하므로 백엔드 `/oauth/redirected/kakao` 가 콜백을 받아 `musee://oauth/redirected/kakao` 로 넘깁니다. 앱 scheme 이 필요하므로 Expo Go 대신 `npx expo run:ios` 개발 빌드로 테스트합니다.
 - 공연 상세는 웹에서 `/detail` + location state 로 넘겼지만, 모바일은 `performance/[performanceId]` 경로 파라미터로 받습니다.
 - 포스터 이미지는 blob 대신 `getPosterSource()` 로 URL + 토큰 헤더를 `expo-image` 에 넘깁니다.
 - SVG 아이콘은 `react-native-svg` 컴포넌트로 옮기거나(`components/icons`), `expo-image` 로 바로 띄울 수 있습니다.
 
 ## TODO
 
-- [ ] 카카오 로그인: 웹은 페이지 리다이렉트 방식이라 모바일에서는 `expo-auth-session`/`expo-web-browser` 또는 카카오 네이티브 SDK 중 선택 필요. 백엔드 redirect URI 를 `musee://oauth/redirected/kakao` 로 받을 수 있게 맞춰야 함
 - [ ] 토큰을 `expo-secure-store` 로 옮길지 검토 (현재는 웹과 같이 persist 스토어에 보관)
 - [ ] 나머지 화면 이식
