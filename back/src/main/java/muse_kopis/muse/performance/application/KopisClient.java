@@ -5,9 +5,13 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import muse_kopis.muse.common.api.FetchFailException;
+import muse_kopis.muse.performance.domain.dto.Boxofs;
+import muse_kopis.muse.performance.domain.dto.Boxofs.Boxof;
 import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse;
 import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse.Detail;
 import muse_kopis.muse.performance.domain.dto.KOPISPerformanceResponse;
@@ -33,13 +37,19 @@ public class KopisClient {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final String apiUrl;
+    private final String boxOfficeUrl;
     private final String apiKey;
     private final RestTemplate restTemplate;
     private final XmlMapper xmlMapper = new XmlMapper();
     private long lastCallAt;
 
-    public KopisClient(@Value("${API_URL}") String apiUrl, @Value("${KOPIS_API_KEY}") String apiKey) {
+    public KopisClient(
+            @Value("${API_URL}") String apiUrl,
+            @Value("${API_URL_BOX_OFFICE}") String boxOfficeUrl,
+            @Value("${KOPIS_API_KEY}") String apiKey
+    ) {
         this.apiUrl = apiUrl;
+        this.boxOfficeUrl = boxOfficeUrl;
         this.apiKey = apiKey;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
@@ -68,6 +78,28 @@ public class KopisClient {
         }
         response.detail().forEach(detail -> validate(detail.returncode(), detail.errmsg()));
         return response.detail().stream().filter(detail -> detail.mt20id() != null).findFirst();
+    }
+
+    /** startDate ~ endDate 예매 순위. 순위가 높은 순서대로 공연 ID 를 돌려준다 */
+    public List<String> fetchBoxOfficeIds(LocalDate startDate, LocalDate endDate) {
+        Boxofs response = get(
+                boxOfficeUrl + "?service={key}&stdate={start}&eddate={end}&catecode={genre}",
+                Boxofs.class, apiKey, startDate.format(DATE), endDate.format(DATE), MUSICAL);
+        if (response == null) {
+            return List.of();
+        }
+        // 정상 응답은 boxof, 오류 응답은 db 에 담겨 온다
+        if (response.db() != null) {
+            response.db().forEach(db -> validate(db.returncode(), db.errmsg()));
+        }
+        if (response.boxof() == null) {
+            return List.of();
+        }
+        return response.boxof().stream()
+                .sorted(Comparator.comparingInt(Boxof::rnum))
+                .map(Boxof::mt20id)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     // KOPIS 는 오류도 HTTP 200 으로 응답하고 본문의 returncode 로 구분한다

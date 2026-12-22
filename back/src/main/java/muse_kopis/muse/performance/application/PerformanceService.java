@@ -1,17 +1,14 @@
 package muse_kopis.muse.performance.application;
 
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.chrono.ChronoLocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -19,17 +16,12 @@ import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
 import muse_kopis.muse.auth.oauth.domain.OauthMemberRepository;
 import muse_kopis.muse.common.api.FetchFailException;
-import muse_kopis.muse.common.performance.NotFoundPerformanceException;
 import muse_kopis.muse.performance.domain.Performance;
 import muse_kopis.muse.performance.domain.PerformanceRepository;
-import muse_kopis.muse.performance.domain.dto.Boxofs;
-import muse_kopis.muse.performance.domain.dto.Boxofs.Boxof;
 import muse_kopis.muse.performance.domain.dto.PerformanceResponse;
 import muse_kopis.muse.genre.domain.GenreRepository;
 import muse_kopis.muse.usergenre.domain.UserGenre;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
-import org.apache.commons.text.similarity.LevenshteinDistance;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -41,36 +33,31 @@ import org.springframework.web.client.RestTemplate;
 @EnableScheduling
 public class PerformanceService {
 
-    @Value("${KOPIS_API_KEY}")
-    private String kopisKey;
-
-    @Value("${API_URL_BOX_OFFICE}")
-    private String API_URL_BOX_OFFICE;
-
     private final PerformanceRepository performanceRepository;
     private final UserGenreRepository userGenreRepository;
     private final OauthMemberRepository oauthMemberRepository;
     private final GenreRepository genreRepository;
+    private final KopisClient kopisClient;
     private final RestTemplate restTemplate;
-    private final XmlMapper xmlMapper;
+    private List<String> popularIds = List.of();
+    private LocalDateTime popularFetchedAt;
+    private final static int POPULAR_SIZE = 6;
     private final static String CURRENT = "공연중";
-    private final static String UPCOMING = "공연예정";
     private final static String COMPLETE = "공연완료";
-    private final static String GENRE = "GGGA";
-    public static final String BLANK_OR_PARENTHESIS = "[\\s()]";
 
     public PerformanceService(
             PerformanceRepository performanceRepository,
             UserGenreRepository userGenreRepository,
             OauthMemberRepository oauthMemberRepository,
-            GenreRepository genreRepository
+            GenreRepository genreRepository,
+            KopisClient kopisClient
     ) {
         this.performanceRepository = performanceRepository;
         this.userGenreRepository = userGenreRepository;
         this.oauthMemberRepository = oauthMemberRepository;
         this.genreRepository = genreRepository;
+        this.kopisClient = kopisClient;
         this.restTemplate = new RestTemplate();
-        this.xmlMapper = new XmlMapper();
     }
 
     @Transactional
@@ -97,30 +84,22 @@ public class PerformanceService {
 
     @Transactional
     public List<PerformanceResponse> fetchPopularPerformance() {
-        String url = API_URL_BOX_OFFICE + "?service=" + kopisKey + "&stdate="+ LocalDate.now().minusDays(31).format(DateTimeFormatter.ofPattern("yyyyMMdd"))+ "&eddate=" + LocalDate.now()
-                .format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "&catecode=" + GENRE;
-        String response = restTemplate.getForObject(url, String.class);
-        log.info("{}", LocalDate.now());
-        try {
-            Boxofs boxofs = xmlMapper.readValue(response, Boxofs.class);
-            List<Boxof> boxofList = boxofs.boxof()
-                    .stream()
-                    .limit(7)
-                    .toList();
-            LevenshteinDistance levenshtein = new LevenshteinDistance();
-            List<Performance> collect = boxofList.stream().map(it -> performanceRepository.findAllByStateOrState(CURRENT, UPCOMING).stream()
-                            .filter(p -> p.getPerformanceName().equals(it.prfnm())
-                                    && levenshtein.apply(p.getVenue().replaceAll(BLANK_OR_PARENTHESIS, ""), it.prfplcnm().replaceAll(BLANK_OR_PARENTHESIS, "")) <= 5)
-                            .findFirst())
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .toList();
+        List<String> ids = popularKopisIds();
+        return performanceRepository.findAllByKopisIdIn(ids).stream()
+                .sorted(Comparator.comparingInt(performance -> ids.indexOf(performance.getKopisId())))
+                .limit(POPULAR_SIZE)
+                .map(PerformanceResponse::from)
+                .toList();
+    }
 
-            log.info("{}", collect.size());
-            return collect.stream().map(PerformanceResponse::from).collect(Collectors.toList());
-        } catch (Exception e) {
-            throw new NotFoundPerformanceException("공연을 찾을 수 없습니다.");
+    // 예매 순위는 하루 단위로 집계되므로, 화면을 열 때마다 KOPIS 를 호출하지 않도록 잠시 보관한다
+    private synchronized List<String> popularKopisIds() {
+        if (popularIds.isEmpty() || popularFetchedAt.isBefore(LocalDateTime.now().minusHours(1))) {
+            LocalDate today = LocalDate.now();
+            popularIds = kopisClient.fetchBoxOfficeIds(today.minusDays(KopisClient.MAX_DAYS - 1), today);
+            popularFetchedAt = LocalDateTime.now();
         }
+        return popularIds;
     }
 
     @Transactional

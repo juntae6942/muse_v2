@@ -11,8 +11,17 @@ import java.util.List;
 public record Boxofs(
         @JacksonXmlElementWrapper(useWrapping = false)
         @JacksonXmlProperty(localName = "boxof")
-        List<Boxof> boxof
+        List<Boxof> boxof,
+        @JacksonXmlElementWrapper(useWrapping = false)
+        @JacksonXmlProperty(localName = "db")
+        List<Error> db // 오류일 때만 채워짐
 ) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Error(
+            @JacksonXmlProperty(localName = "returncode") String returncode,
+            @JacksonXmlProperty(localName = "errmsg") String errmsg
+    ) {}
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Boxof(
             @JacksonXmlProperty(localName = "prfplcnm") String prfplcnm,
