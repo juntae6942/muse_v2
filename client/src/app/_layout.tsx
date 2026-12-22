@@ -22,6 +22,7 @@ function RootNavigator() {
       <Stack.Protected guard={isLoggedIn}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="performance/[performanceId]" />
+        <Stack.Screen name="performances/[kind]" />
         <Stack.Screen name="favorite" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="preference" />

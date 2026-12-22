@@ -1,4 +1,5 @@
 import { PERFORMANCE_URL, USER_GENRE_URL } from '@/constants/api';
+import type { PerformanceListKind } from '@/constants/content';
 
 import { authorizedImageSource, del, get, post } from './base';
 
@@ -19,8 +20,20 @@ export interface PerformanceDetail extends Performance {
 }
 
 export const getPopularPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.popular);
+export const getUpcomingPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.upcoming);
 export const getRecommendPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.recommend);
 export const getRandomPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.random);
+
+// 전체보기는 page(0부터)를 보내 이어서 받는다. 한 페이지 크기는 백엔드 PerformanceService 와 같아야 함
+export const PERFORMANCE_PAGE_SIZE = 20;
+const getPage = (url: string) => (page: number) => get<Performance[]>(url, { params: { page } });
+export const getPerformancePageApi: Record<PerformanceListKind, ReturnType<typeof getPage>> = {
+  recommend: getPage(PERFORMANCE_URL.recommend),
+  popular: getPage(PERFORMANCE_URL.popular),
+  current: getPage(PERFORMANCE_URL.state),
+  upcoming: getPage(PERFORMANCE_URL.upcoming),
+};
+
 export const getCustomPerformanceApi = () => get(PERFORMANCE_URL.custom);
 export const getDetailPerformanceApi = (performanceId: number | string) =>
   get<PerformanceDetail>(PERFORMANCE_URL.detail(performanceId));

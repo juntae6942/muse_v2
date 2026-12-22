@@ -8,6 +8,7 @@ import { GRAY1, GRAY4 } from '@/constants/colors';
 const SIDE_PADDING = 18;
 const GAP = 16;
 const COLUMNS = 3;
+const ROWS = 2;
 
 interface PopularPerformancesProps {
   performances: Performance[];
@@ -31,7 +32,7 @@ export function PopularPerformances({ performances, onSelect }: PopularPerforman
         요즘 인기 작품
       </Text>
       <View style={styles.grid}>
-        {performances.map(({ id, performanceName }) => (
+        {performances.slice(0, COLUMNS * ROWS).map(({ id, performanceName }) => (
           <Pressable
             key={id}
             accessibilityRole="button"
