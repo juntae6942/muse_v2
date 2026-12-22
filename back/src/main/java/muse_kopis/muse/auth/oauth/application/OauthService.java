@@ -1,6 +1,7 @@
 package muse_kopis.muse.auth.oauth.application;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
@@ -38,8 +39,8 @@ public class OauthService {
     private final UserGenreRepository userGenreRepository;
     private final ApplicationEventPublisher eventPublisher;
 
-    public String getAuthCodeRequestUrl(OauthServerType oauthServerType) {
-        return authCodeRequestUrlProviderComposite.provide(oauthServerType);
+    public String getAuthCodeRequestUrl(OauthServerType oauthServerType, UUID state) {
+        return authCodeRequestUrlProviderComposite.provide(oauthServerType, state);
     }
 
     public LoginDto login(OauthServerType oauthServerType, String authCode) {

@@ -3,6 +3,8 @@ package muse_kopis.muse.auth.oauth.presentation;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletResponse;
 import java.net.URI;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +41,7 @@ public class OauthController {
     /**
      * @apiNote AuthCode Redirect URL, AuthCode 얻기위한 URL redirect
      * @param OauthServerType oauthServerType
+     * @param UUID state (앱이 만든 무작위 값. 콜백에서 그대로 돌려받아 앱이 비교)
      * @return Void
      */
     @Operation(summary = "AuthCode Redirect URL 발급",
@@ -47,12 +50,12 @@ public class OauthController {
     @GetMapping("/{oauthServerType}")
     public ResponseEntity<Void> redirectAuthCodeRequestUrl(
             @PathVariable("oauthServerType") OauthServerType oauthServerType,
+            @RequestParam(value = "state", required = false) UUID state,
             HttpServletResponse response
     ) {
         log.info(oauthServerType.name());
-        String redirectUrl = oauthService.getAuthCodeRequestUrl(oauthServerType);
+        String redirectUrl = oauthService.getAuthCodeRequestUrl(oauthServerType, state);
         response.sendRedirect(redirectUrl);
-        log.info(redirectUrl);
         return ResponseEntity.ok().build();
     }
 
@@ -60,6 +63,7 @@ public class OauthController {
      * @apiNote 카카오는 http/https Redirect URI 만 허용하므로, 백엔드가 콜백을 받아 앱 딥링크로 전달
      * @param String code (동의 완료 시)
      * @param String error (취소 또는 실패 시)
+     * @param UUID state (로그인을 시작할 때 앱이 보낸 값)
      * @return Void
      */
     @Operation(summary = "카카오 로그인 콜백",
@@ -67,12 +71,14 @@ public class OauthController {
     @GetMapping("/redirected/kakao")
     public ResponseEntity<Void> redirectToApp(
             @RequestParam(value = "code", required = false) String code,
-            @RequestParam(value = "error", required = false) String error
+            @RequestParam(value = "error", required = false) String error,
+            @RequestParam(value = "state", required = false) UUID state
     ) {
         String name = code != null ? "code" : "error";
         String value = code != null ? code : (error != null ? error : "unknown");
         URI location = UriComponentsBuilder.fromUriString(APP_KAKAO_REDIRECT_URI)
                 .queryParam(name, "{value}")
+                .queryParamIfPresent("state", Optional.ofNullable(state))
                 .encode()
                 .buildAndExpand(value)
                 .toUri();
@@ -93,7 +99,6 @@ public class OauthController {
     ) {
         LoginDto login = oauthService.login(oauthServerType, code);
         String token = jwtService.createToken(login.id());
-        log.info("token = {}", token);
         return ResponseEntity.ok().body(new LoginResponse(token, login.isNewUser()));
     }
 

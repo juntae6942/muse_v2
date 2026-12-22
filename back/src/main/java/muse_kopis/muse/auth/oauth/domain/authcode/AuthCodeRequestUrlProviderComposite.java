@@ -6,6 +6,7 @@ import static java.util.stream.Collectors.toMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import muse_kopis.muse.auth.oauth.domain.OauthServerType;
 import org.springframework.stereotype.Component;
 
@@ -22,8 +23,8 @@ public class AuthCodeRequestUrlProviderComposite {
                 ));
     }
 
-    public String provide(OauthServerType oauthServerType) {
-        return getProvider(oauthServerType).provide();
+    public String provide(OauthServerType oauthServerType, UUID state) {
+        return getProvider(oauthServerType).provide(state);
     }
 
     private AuthCodeRequestUrlProvider getProvider(OauthServerType oauthServerType) {
