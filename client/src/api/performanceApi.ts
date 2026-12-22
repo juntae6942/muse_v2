@@ -2,9 +2,18 @@ import { PERFORMANCE_URL, USER_GENRE_URL } from '@/constants/api';
 
 import { authorizedImageSource, del, get, post } from './base';
 
+// 백엔드 PerformanceResponse 중 화면에서 쓰는 필드
+export interface Performance {
+  id: number;
+  performanceName: string;
+  startDate: string;
+  endDate: string;
+  venue: string;
+}
+
 export const getPopularPerformanceApi = () => get(PERFORMANCE_URL.popular);
-export const getRecommendPerformanceApi = () => get(PERFORMANCE_URL.recommend);
-export const getRandomPerformanceApi = () => get(PERFORMANCE_URL.random);
+export const getRecommendPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.recommend);
+export const getRandomPerformanceApi = () => get<Performance[]>(PERFORMANCE_URL.random);
 export const getCustomPerformanceApi = () => get(PERFORMANCE_URL.custom);
 export const getDetailPerformanceApi = (performanceId: number | string) =>
   get(PERFORMANCE_URL.detail(performanceId));
