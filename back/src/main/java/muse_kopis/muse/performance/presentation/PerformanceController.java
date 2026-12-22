@@ -44,21 +44,35 @@ public class PerformanceController {
      * @apiNote Current Performances
      * @return List<PerformanceResponse>
      */
-    @Operation(summary = "공연중", description = "현재 진행중인 공연을 보여줍니다.")
+    @Operation(summary = "공연중", description = "현재 진행중인 공연을 늦게 끝나는 순서로 7편 보여줍니다. page 를 주면 20편씩 이어서 보여줍니다.")
     @GetMapping("/state")
-    public ResponseEntity<List<PerformanceResponse>> getPerformances() {
-        return ResponseEntity.ok().body(performanceService.findAllPerformance());
+    public ResponseEntity<List<PerformanceResponse>> getPerformances(
+            @RequestParam(name = "page", required = false) Integer page) {
+        return ResponseEntity.ok().body(performanceService.findAllPerformance(page));
     }
 
     /**
      * @apiNote Popular Performances
      * @return List<PerformanceResponse>
      */
-    @Operation(summary = "인기 작품 6편",
-            description = "최근 예매율이 높은 6편의 공연을 보여줍니다.")
+    @Operation(summary = "인기 작품",
+            description = "최근 예매율이 높은 7편의 공연을 보여줍니다. page 를 주면 20편씩 이어서 보여줍니다.")
     @GetMapping("/popular")
-    public ResponseEntity<List<PerformanceResponse>> getPerformancePopular() {
-        return ResponseEntity.ok().body(performanceService.fetchPopularPerformance());
+    public ResponseEntity<List<PerformanceResponse>> getPerformancePopular(
+            @RequestParam(name = "page", required = false) Integer page) {
+        return ResponseEntity.ok().body(performanceService.fetchPopularPerformance(page));
+    }
+
+    /**
+     * @apiNote Upcoming Performances
+     * @return List<PerformanceResponse>
+     */
+    @Operation(summary = "개막 예정 작품",
+            description = "한 달 이상 공연하는 작품을 개막이 가까운 순서로 7편 보여줍니다. 어린이 공연은 제외합니다. page 를 주면 추리지 않은 전체를 20편씩 보여줍니다.")
+    @GetMapping("/upcoming")
+    public ResponseEntity<List<PerformanceResponse>> getUpcomingPerformances(
+            @RequestParam(name = "page", required = false) Integer page) {
+        return ResponseEntity.ok().body(performanceService.findUpcomingPerformance(page));
     }
 
     /**
@@ -80,9 +94,11 @@ public class PerformanceController {
      */
     @GetMapping("/recommend")
     @Operation(summary = "사용자 맞춤 추천",
-            description = "사용자 맞춤 공연을 추천합니다.")
-    public ResponseEntity<List<PerformanceResponse>> recommendPerformance(@Auth Long memberId){
-        return ResponseEntity.ok().body(performanceService.recommendPerformance(memberId));
+            description = "사용자 맞춤 공연을 7편 추천합니다. page 를 주면 20편씩 이어서 보여줍니다.")
+    public ResponseEntity<List<PerformanceResponse>> recommendPerformance(
+            @Auth Long memberId,
+            @RequestParam(name = "page", required = false) Integer page) {
+        return ResponseEntity.ok().body(performanceService.recommendPerformance(memberId, page));
     }
 
     /**

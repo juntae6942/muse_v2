@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import muse_kopis.muse.common.genre.NotFoundGenreException;
 import muse_kopis.muse.performance.domain.Performance;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,6 +20,7 @@ public interface GenreRepository extends JpaRepository<Genre, Long> {
     }
     List<Genre> findAllByPerformance(Performance performance);
     List<Genre> findAllByGenre(GenreType genreType);
+    @EntityGraph(attributePaths = "performance") // 공연마다 따로 조회하지 않도록 함께 가져온다
     List<Genre> findAllByGenreInAndPerformanceState(List<GenreType> genreTypes, String state);
     @Query("SELECT g.genre " +
             "FROM Genre g " +

@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 import muse_kopis.muse.actor.domain.CastMember;
 import muse_kopis.muse.genre.domain.GenreType;
 import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse.Detail;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Getter
@@ -35,6 +36,7 @@ public class Performance {
     private LocalDate startDate;
     private LocalDate endDate;
     private String venue; // 공연장
+    @BatchSize(size = 200) // 목록을 줄 때 공연마다 따로 조회하지 않도록 함
     @OneToMany(mappedBy = "performance")
     private List<CastMember> castMembers;
     private String limitAge;

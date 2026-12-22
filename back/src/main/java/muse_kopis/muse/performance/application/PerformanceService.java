@@ -27,6 +27,7 @@ import muse_kopis.muse.genre.domain.GenreType;
 import muse_kopis.muse.usergenre.domain.UserGenre;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -45,7 +46,9 @@ public class PerformanceService {
     private final RestTemplate restTemplate;
     private List<String> popularIds = List.of();
     private LocalDateTime popularFetchedAt;
-    private final static int POPULAR_SIZE = 6;
+    private final static int CURATION_SIZE = 7;
+    private final static int PAGE_SIZE = 20; // 전체보기 한 페이지. 앱의 PERFORMANCE_PAGE_SIZE 와 같아야 함
+    private final static int UPCOMING_MIN_DAYS = 30; // 하루 이틀 하는 지역 공연을 거르기 위한 최소 공연 기간
     private final static String CURRENT = "공연중";
     private final static String COMPLETE = "공연완료";
 
@@ -70,11 +73,10 @@ public class PerformanceService {
     }
 
     @Transactional
-    public List<PerformanceResponse> findAllPerformance(){
-        return performanceRepository.findPerformancesByDate(LocalDate.now())
+    public List<PerformanceResponse> findAllPerformance(Integer page) {
+        return performanceRepository.findPerformancesByDate(LocalDate.now(), pageRequest(page))
                 .stream()
                 .map(PerformanceResponse::from)
-                .limit(7)
                 .collect(Collectors.toList());
     }
 
@@ -87,11 +89,12 @@ public class PerformanceService {
     }
 
     @Transactional
-    public List<PerformanceResponse> fetchPopularPerformance() {
+    public List<PerformanceResponse> fetchPopularPerformance(Integer page) {
         List<String> ids = popularKopisIds();
         return performanceRepository.findAllByKopisIdIn(ids).stream()
                 .sorted(Comparator.comparingInt(performance -> ids.indexOf(performance.getKopisId())))
-                .limit(POPULAR_SIZE)
+                .skip(pageRequest(page).getOffset())
+                .limit(pageRequest(page).getPageSize())
                 .map(PerformanceResponse::from)
                 .toList();
     }
@@ -107,7 +110,24 @@ public class PerformanceService {
     }
 
     @Transactional
-    public List<PerformanceResponse> recommendPerformance(Long memberId) {
+    public List<PerformanceResponse> findUpcomingPerformance(Integer page) {
+        if (page != null) {
+            return performanceRepository.findAllByStartDateAfterOrderByStartDateAscIdAsc(
+                            LocalDate.now(), pageRequest(page)).stream()
+                    .map(PerformanceResponse::from)
+                    .toList();
+        }
+        Set<String> titles = new HashSet<>(); // 같은 작품의 지역 공연은 하나만 보여준다
+        return performanceRepository.findUpcoming(LocalDate.now(), UPCOMING_MIN_DAYS,
+                        List.of(GenreType.CHILD, GenreType.FAIRY_TALE)).stream()
+                .filter(performance -> titles.add(GenreTable.normalize(performance.getPerformanceName())))
+                .limit(CURATION_SIZE)
+                .map(PerformanceResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public List<PerformanceResponse> recommendPerformance(Long memberId, Integer page) {
         OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
         UserGenre userGenre = userGenreRepository.getUserGenreByOauthMember(oauthMember);
         List<GenreType> favorites = userGenre.favorites();
@@ -120,10 +140,12 @@ public class PerformanceService {
                         genres.stream().mapToInt(genre -> favorites.size() - favorites.indexOf(genre)).sum()));
         Set<String> titles = new HashSet<>(); // 같은 작품의 지역 공연은 하나만 보여준다
         return scores.entrySet().stream()
-                .sorted(Map.Entry.<Performance, Integer>comparingByValue().reversed())
+                .sorted(Map.Entry.<Performance, Integer>comparingByValue().reversed()
+                        .thenComparing(entry -> entry.getKey().getId())) // 페이지를 넘겨도 순서가 바뀌지 않도록 함
                 .map(Map.Entry::getKey)
                 .filter(performance -> titles.add(GenreTable.normalize(performance.getPerformanceName())))
-                .limit(7)
+                .skip(pageRequest(page).getOffset())
+                .limit(pageRequest(page).getPageSize())
                 .map(PerformanceResponse::from)
                 .toList();
     }
@@ -135,9 +157,14 @@ public class PerformanceService {
         List<Performance> performances = new ArrayList<>(performanceRepository.findAllByState(CURRENT));
         Collections.shuffle(performances);
         return performances.stream()
-                .limit(7)
+                .limit(CURATION_SIZE)
                 .map(PerformanceResponse::from)
                 .collect(Collectors.toSet());
+    }
+
+    // page 가 없으면 홈에 보여줄 앞부분만, 있으면 전체보기의 해당 페이지
+    private PageRequest pageRequest(Integer page) {
+        return page == null ? PageRequest.of(0, CURATION_SIZE) : PageRequest.of(Math.max(page, 0), PAGE_SIZE);
     }
 
     public ByteArrayResource getPosterImage(Long performanceId) {
