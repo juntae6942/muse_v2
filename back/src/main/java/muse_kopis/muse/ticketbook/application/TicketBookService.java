@@ -62,8 +62,11 @@ public class TicketBookService {
     }
 
     @Transactional
-    public TicketBookResponse getTicketBook(Long ticketBookId) {
+    public TicketBookResponse getTicketBook(Long memberId, Long ticketBookId) {
         TicketBook ticketBook = ticketBookRepository.getByTicketBookId(ticketBookId);
+        if (!ticketBook.isOwnedBy(memberId)) {
+            throw new NotFoundTicketBookException("티켓북을 찾을 수 없습니다.");
+        }
         List<Photo> photos = photoService.getImagesByTicketBook(ticketBook);
         return TicketBookResponse.from(ticketBook, photos);
     }
@@ -172,39 +175,36 @@ public class TicketBookService {
         return ticketBookRepository.save(ticketBook).getId();
     }
 
+    // "나만 보기"로 작성한 티켓북은 공유 페이지에 넣지 않는다
     @Transactional
     public ShareablePage findByIdentifier(String identifier) {
-        List<TicketBookResponse> ticketBooks = ticketBookRepository.findAllByIdentifier(identifier).stream()
-                .map(ticketBook -> {
-                    List<Photo> photos = photoRepository.findAllByTicketBook(ticketBook);
-                    return TicketBookResponse.from(ticketBook, photos);
-                }).toList();
+        List<TicketBook> ticketBooks = ticketBookRepository.findAllByIdentifier(identifier);
         if (ticketBooks.isEmpty()) {
             throw new NotFoundTicketBookException("티켓북을 찾을 수 없습니다.");
         }
-        String username = ticketBooks.getFirst().reviewResponse().username();
-        return new ShareablePage(ticketBooks, username);
+        List<TicketBookResponse> shared = ticketBooks.stream()
+                .filter(ticketBook -> Boolean.TRUE.equals(ticketBook.getReview().isVisible()))
+                .map(ticketBook -> TicketBookResponse.from(ticketBook, photoRepository.findAllByTicketBook(ticketBook)))
+                .toList();
+        return new ShareablePage(shared, ticketBooks.getFirst().getOauthMember().username());
     }
 
+    // 이미 공유한 적이 있으면 같은 링크를 쓰고, 그 뒤에 만든 티켓북도 링크에 포함한다
     @Transactional
     public String generateLink(Long memberId) {
         OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
         List<TicketBook> ticketBooks = ticketBookRepository.findAllByOauthMember(oauthMember);
-        String link = ticketBooks.getFirst().shareValidate()? UUID.randomUUID().toString() : ticketBooks.getFirst().getIdentifier();
-        log.info(link);
-        ticketBooks.forEach(ticketBook -> {
-            if(ticketBook.getOauthMember().id().equals(oauthMember.id()) && ticketBook.shareValidate()) {
-                ticketBook.share(link);
-            }
-        });
-        ticketBookRepository.saveAll(ticketBooks);
-        return link;
-    }
-
-    @Transactional
-    public TicketBookResponse getSharedTicketBook(String identifier) {
-        TicketBook ticketBook = ticketBookRepository.getByIdentifier(identifier);
-        List<Photo> photos = photoRepository.findAllByTicketBook(ticketBook);
-        return TicketBookResponse.from(ticketBook, photos);
+        if (ticketBooks.isEmpty()) {
+            throw new NotFoundTicketBookException("공유할 티켓북이 없습니다.");
+        }
+        String identifier = ticketBooks.stream()
+                .filter(ticketBook -> !ticketBook.shareValidate())
+                .map(TicketBook::getIdentifier)
+                .findFirst()
+                .orElseGet(() -> UUID.randomUUID().toString());
+        ticketBooks.stream()
+                .filter(TicketBook::shareValidate)
+                .forEach(ticketBook -> ticketBook.share(identifier));
+        return identifier;
     }
 }

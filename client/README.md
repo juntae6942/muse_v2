@@ -59,7 +59,7 @@ assets/
 | `/oauth/redirected/kakao` | `KakaoRedirectPage.jsx` | `oauth/redirected/kakao` | ✅ 이식 |
 | `/` | `pages/Main.jsx` | `(tabs)/index` | ✅ 이식 (`/performances/custom` 목록은 백엔드에 API 가 없어 제외) |
 | `/search` | `pages/Search.jsx` | `(tabs)/search` | ✅ 이식 |
-| `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | ✅ 이식 (공유 버튼 제외) |
+| `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | ✅ 이식 |
 | `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | ✅ 이식 |
 | `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | ✅ 이식 |
 | `/favorite` | `pages/Favorite.jsx` | `favorite` | ✅ 이식 |
@@ -68,16 +68,17 @@ assets/
 | `/book-detail/:id` | `pages/TicketBookDetail.jsx` | `ticket-book/[ticketBookId]` | ✅ 이식 |
 | `/create-book/:id` | `pages/CreateBook.jsx` | `ticket-book/create/[performanceId]` | ✅ 이식 |
 | `/search-cast-member/:id` | `pages/SearchCastMembers.jsx` | 작성 화면의 출연자 선택 창 | ✅ 이식 (배우 검색 API 가 없어 공연 출연진에서 고르거나 직접 추가) |
-| `/ticketBooks/share/:id` | `pages/SharedBook.jsx` | `shared/[id]` | 뼈대 |
-| `/shared-book-detail/:id` | `pages/SharedTicketBookDetail.jsx` | `shared/book/[ticketBookId]` | 뼈대 |
+| `/ticketBooks/share/:id` | `pages/SharedBook.jsx` | `shared/[id]` | ✅ 이식 |
+| `/shared-book-detail/:id` | `pages/SharedTicketBookDetail.jsx` | `shared/book/[ticketBookId]` | ✅ 이식 |
 
 웹과 달라진 점
 - 카카오 로그인은 `expo-web-browser` 인증 창으로 엽니다. 카카오는 http/https Redirect URI 만 허용하므로 백엔드 `/oauth/redirected/kakao` 가 콜백을 받아 `musee://oauth/redirected/kakao` 로 넘깁니다. 앱 scheme 이 필요하므로 Expo Go 대신 `npx expo run:ios` 개발 빌드로 테스트합니다.
 - 공연 상세는 웹에서 `/detail` + location state 로 넘겼지만, 모바일은 `performance/[performanceId]` 경로 파라미터로 받습니다.
+- 공유 링크는 백엔드 `/share/{identifier}` 페이지 주소이고, 그 페이지의 버튼이 `musee://shared/{identifier}` 로 앱을 엽니다. "나만 보기" 티켓북은 공유되지 않습니다.
 - 포스터 이미지는 blob 대신 `getPosterSource()` 로 URL + 토큰 헤더를 `expo-image` 에 넘깁니다.
 - SVG 아이콘은 `react-native-svg` 컴포넌트로 옮기거나(`components/icons`), `expo-image` 로 바로 띄울 수 있습니다.
 
 ## TODO
 
 - [ ] 토큰을 `expo-secure-store` 로 옮길지 검토 (현재는 웹과 같이 persist 스토어에 보관)
-- [ ] 나머지 화면 이식
+

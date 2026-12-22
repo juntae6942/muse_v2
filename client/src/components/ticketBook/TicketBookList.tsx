@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import type { ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { getPosterSource } from '@/api/performanceApi';
@@ -19,10 +20,11 @@ function Spine({ performanceId }: { performanceId: number }) {
 interface TicketBookListProps {
   ticketBooks: TicketBook[];
   onSelect: (id: number) => void;
+  empty?: ReactElement;
 }
 
 // 웹 ticketBook/TicketBookList.jsx, TicketBookItem.jsx, EmptyTicketBookList.jsx
-export function TicketBookList({ ticketBooks, onSelect }: TicketBookListProps) {
+export function TicketBookList({ ticketBooks, onSelect, empty }: TicketBookListProps) {
   return (
     <FlatList
       data={ticketBooks}
@@ -31,13 +33,15 @@ export function TicketBookList({ ticketBooks, onSelect }: TicketBookListProps) {
       columnWrapperStyle={styles.columns}
       contentContainerStyle={styles.list}
       ListEmptyComponent={
-        <EmptyState
-          icon={<EmptyTicketBook />}
-          title="기록된 공연이 없어요"
-          description="내가 본 공연을 티켓북으로 남겨 추억해보세요"
-          buttonTitle="공연 기록하고 티켓북 만들기"
-          onPress={() => router.navigate('/search')}
-        />
+        empty ?? (
+          <EmptyState
+            icon={<EmptyTicketBook />}
+            title="기록된 공연이 없어요"
+            description="내가 본 공연을 티켓북으로 남겨 추억해보세요"
+            buttonTitle="공연 기록하고 티켓북 만들기"
+            onPress={() => router.navigate('/search')}
+          />
+        )
       }
       renderItem={({ item }) => (
         <Pressable accessibilityRole="button" style={styles.item} onPress={() => onSelect(item.id)}>

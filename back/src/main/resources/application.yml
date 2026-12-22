@@ -61,9 +61,6 @@ cloud:
     stack:
       auto: false
 
-front:
-  url: ${FRONT_URL:http://localhost:3000/}
-
 tier:
   newbie: ${TIER_IMAGE_NEWBIE}
   lover: ${TIER_IMAGE_LOVER}

@@ -1,20 +1,34 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 
+import { postShareApi, type TicketBook } from '@/api/ticketBookApi';
 import { LoadState } from '@/components/common/LoadState';
 import { Text } from '@/components/common/Text';
 import { CreateTicketIcon } from '@/components/icons/CreateTicketIcon';
+import { ShareIcon } from '@/components/icons/ShareIcon';
 import { PhotoCalendar } from '@/components/ticketBook/PhotoCalendar';
 import { TicketBookList } from '@/components/ticketBook/TicketBookList';
 import { GRAY1, GRAY4, NAVY, WHITE } from '@/constants/colors';
-import { useTicketBooks } from '@/hooks/useTicketBooks';
-import { parseViewDate } from '@/utils/date';
+import { sortByViewDate, useTicketBooks } from '@/hooks/useTicketBooks';
 
 const TABS = ['티켓북', '포토캘린더'] as const;
 
 const goDetail = (id: number) =>
   router.push({ pathname: '/ticket-book/[ticketBookId]', params: { ticketBookId: id } });
+
+const share = async (ticketBooks: TicketBook[]) => {
+  if (!ticketBooks.some(({ reviewResponse }) => reviewResponse.visible)) {
+    Alert.alert('공유할 티켓북이 없어요', "'나만 보기'로 작성한 티켓북은 공유되지 않아요.");
+    return;
+  }
+  try {
+    const { data: url } = await postShareApi();
+    await Share.share({ url });
+  } catch {
+    Alert.alert('공유 링크를 만들지 못했어요', '잠시 후 다시 시도해 주세요.');
+  }
+};
 
 // 웹 pages/TicketBook.jsx
 export default function TicketBookScreen() {
@@ -27,10 +41,7 @@ export default function TicketBookScreen() {
     );
   }
 
-  // 최근에 본 공연부터
-  const ticketBooks = [...data].sort(
-    (a, b) => parseViewDate(b.viewDate).getTime() - parseViewDate(a.viewDate).getTime(),
-  );
+  const ticketBooks = sortByViewDate(data);
 
   return (
     <View style={styles.screen}>
@@ -49,6 +60,15 @@ export default function TicketBookScreen() {
             </Pressable>
           ))}
         </View>
+        {ticketBooks.length > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="티켓북 공유하기"
+            hitSlop={8}
+            onPress={() => share(ticketBooks)}>
+            <ShareIcon />
+          </Pressable>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="새 티켓북 만들기"
