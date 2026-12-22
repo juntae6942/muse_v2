@@ -20,6 +20,8 @@ export default function TabLayout() {
           borderTopColor: GRAY3,
           borderTopWidth: 1,
         },
+        // 라벨이 포함된 아이콘(37pt)이 기본 칸(28pt)보다 커서 위로 밀리므로 칸을 맞추고 내린다
+        tabBarIconStyle: { height: 37, marginTop: 5 },
         sceneStyle: { backgroundColor: WHITE },
       }}>
       <Tabs.Screen
