@@ -55,5 +55,4 @@ export const GENRE_URL = {
 
 export const ACTOR_URL = {
   actor: '/actors',
-  search: (name: string) => `/actors/search?actorName=${encodeURIComponent(name)}`,
 };

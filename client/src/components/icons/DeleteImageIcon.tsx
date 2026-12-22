@@ -1,0 +1,10 @@
+import Svg, { Circle, Path } from 'react-native-svg';
+
+export function DeleteImageIcon() {
+  return (
+    <Svg width="17" height="17" viewBox="0 0 17 17" fill="none">
+      <Circle cx="8.5" cy="8.5" r="8.5" fill="#1F1F1F" />
+      <Path d="M5.18961 6L11.0895 11.8999M10.8999 6L5 11.8999" stroke="#F7F7F7" strokeLinecap="round" />
+    </Svg>
+  );
+}

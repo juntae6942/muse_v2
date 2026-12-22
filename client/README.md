@@ -59,15 +59,15 @@ assets/
 | `/oauth/redirected/kakao` | `KakaoRedirectPage.jsx` | `oauth/redirected/kakao` | ✅ 이식 |
 | `/` | `pages/Main.jsx` | `(tabs)/index` | ✅ 이식 (`/performances/custom` 목록은 백엔드에 API 가 없어 제외) |
 | `/search` | `pages/Search.jsx` | `(tabs)/search` | ✅ 이식 |
-| `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | 뼈대 |
+| `/ticket` | `pages/TicketBook.jsx` | `(tabs)/ticket` | ✅ 이식 (공유 버튼 제외) |
 | `/mypage` | `pages/Mypage.jsx` | `(tabs)/mypage` | 뼈대 |
 | `/detail` | `pages/Detail.jsx` | `performance/[performanceId]` | ✅ 이식 |
 | `/favorite` | `pages/Favorite.jsx` | `favorite` | 뼈대 |
 | `/onboarding` | `pages/Onboarding.jsx` | `onboarding` | 뼈대 |
 | `/preference` | `pages/Preference.jsx` | `preference` | 뼈대 |
-| `/book-detail/:id` | `pages/TicketBookDetail.jsx` | `ticket-book/[ticketBookId]` | 뼈대 |
-| `/create-book/:id` | `pages/CreateBook.jsx` | `ticket-book/create/[performanceId]` | 뼈대 |
-| `/search-cast-member/:id` | `pages/SearchCastMembers.jsx` | `ticket-book/cast-search/[performanceId]` | 뼈대 |
+| `/book-detail/:id` | `pages/TicketBookDetail.jsx` | `ticket-book/[ticketBookId]` | ✅ 이식 |
+| `/create-book/:id` | `pages/CreateBook.jsx` | `ticket-book/create/[performanceId]` | ✅ 이식 |
+| `/search-cast-member/:id` | `pages/SearchCastMembers.jsx` | 작성 화면의 출연자 선택 창 | ✅ 이식 (배우 검색 API 가 없어 공연 출연진에서 고르거나 직접 추가) |
 | `/ticketBooks/share/:id` | `pages/SharedBook.jsx` | `shared/[id]` | 뼈대 |
 | `/shared-book-detail/:id` | `pages/SharedTicketBookDetail.jsx` | `shared/book/[ticketBookId]` | 뼈대 |
 
