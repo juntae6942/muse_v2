@@ -22,6 +22,11 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         return findByPerformanceNameAndVenue(performanceName, venue)
                 .orElseThrow(() -> new NotFoundPerformanceException("공연을 찾을 수 없습니다."));
     }
+    Optional<Performance> findByKopisId(String kopisId);
+
+    Optional<Performance> findFirstByKopisIdIsNullAndPerformanceNameAndVenueAndStartDate(
+            String performanceName, String venue, LocalDate startDate);
+
     List<Performance> findAllByPerformanceNameContains(String search);
     List<Performance> findByPerformanceName(String performanceName);
     List<Performance> findAllByIdIn(List<Long> performanceIds);

@@ -1,5 +1,6 @@
 package muse_kopis.muse.performance.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,6 +29,8 @@ public class Performance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true)
+    private String kopisId; // KOPIS 공연 ID (mt20id)
     private String performanceName;
     private LocalDate startDate;
     private LocalDate endDate;
@@ -44,16 +47,16 @@ public class Performance {
 
     public static Performance from(Detail performanceDetail) {
         return Performance.builder()
-                .performanceTime(performanceDetail.performanceTime())
-                .price(performanceDetail.price())
+                .kopisId(performanceDetail.mt20id())
+                .performanceTime(limit(performanceDetail.performanceTime()))
+                .price(limit(performanceDetail.price()))
                 .poster(performanceDetail.poster())
-                .performanceTime(performanceDetail.performanceTime())
-                .performanceName(performanceDetail.performanceName())
-                .venue(performanceDetail.venue())
+                .performanceName(limit(performanceDetail.performanceName()))
+                .venue(limit(performanceDetail.venue()))
                 .startDate(LocalDate.parse(performanceDetail.startDate(), DateTimeFormatter.ofPattern("yyyy.MM.dd")))
                 .endDate(LocalDate.parse(performanceDetail.endDate(), DateTimeFormatter.ofPattern("yyyy.MM.dd")))
                 .limitAge(performanceDetail.limitAge())
-                .entertainment(performanceDetail.entertainment())
+                .entertainment(limit(performanceDetail.entertainment()))
                 .state(performanceDetail.state())
                 .build();
     }
@@ -63,6 +66,27 @@ public class Performance {
         return castMembers.stream()
                 .map(CastMember::toString)
                 .collect(Collectors.joining(", "));
+    }
+
+    /** 장르(genreType)는 KOPIS 가 주지 않는 값이라 유지한다 */
+    public Performance updateFrom(Performance latest) {
+        this.kopisId = latest.kopisId;
+        this.performanceName = latest.performanceName;
+        this.startDate = latest.startDate;
+        this.endDate = latest.endDate;
+        this.venue = latest.venue;
+        this.limitAge = latest.limitAge;
+        this.price = latest.price;
+        this.poster = latest.poster;
+        this.state = latest.state;
+        this.entertainment = latest.entertainment;
+        this.performanceTime = latest.performanceTime;
+        return this;
+    }
+
+    // 컬럼 길이(255)를 넘는 안내문은 잘라서 저장한다
+    private static String limit(String value) {
+        return value == null || value.length() <= 255 ? value : value.substring(0, 254) + "…";
     }
 
     public void updateState(String state) {

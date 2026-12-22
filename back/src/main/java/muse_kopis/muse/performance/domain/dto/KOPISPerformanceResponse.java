@@ -1,5 +1,6 @@
 package muse_kopis.muse.performance.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
@@ -12,6 +13,7 @@ public record KOPISPerformanceResponse(
     @JacksonXmlProperty(localName = "db")
     List<DB> db
 ) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record DB(
         @JacksonXmlProperty(localName = "mt20id") String mt20id,
         @JacksonXmlProperty(localName = "prfnm") String prfnm,
@@ -22,6 +24,8 @@ public record KOPISPerformanceResponse(
         @JacksonXmlProperty(localName = "area") String area,
         @JacksonXmlProperty(localName = "genrenm") String genrenm,
         @JacksonXmlProperty(localName = "openrun") String openrun,
-        @JacksonXmlProperty(localName = "prfstate") String prfstate
+        @JacksonXmlProperty(localName = "prfstate") String prfstate,
+        @JacksonXmlProperty(localName = "returncode") String returncode, // 오류일 때만 채워짐
+        @JacksonXmlProperty(localName = "errmsg") String errmsg
     ) {}
 }
