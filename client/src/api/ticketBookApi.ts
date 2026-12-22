@@ -1,6 +1,6 @@
 import { GENRE_URL, TICKET_BOOK_URL } from '@/constants/api';
 
-import { del, formDataPost, get, patch, post } from './base';
+import { del, get, patch, post } from './base';
 
 export interface TicketBook {
   id: number;
@@ -15,6 +15,11 @@ export interface TicketBook {
   };
   performanceName: string;
   performanceId: number;
+}
+
+export interface SharedTicketBooks {
+  username: string;
+  ticketBooks: TicketBook[]; // 공개한 티켓북만
 }
 
 export interface TicketBookRequest {
@@ -44,5 +49,7 @@ export const deleteTicketBookApi = (ticketBookId: number | string) =>
 export const getMonthTicketBooksApi = (year: number, month: number) =>
   get(TICKET_BOOK_URL.month, { params: { year, month } });
 
-export const postShareApi = () => formDataPost(TICKET_BOOK_URL.share);
-export const getShareApi = (identifier: string) => get(TICKET_BOOK_URL.getShare(identifier));
+// 공유 링크(http) 주소를 돌려준다
+export const postShareApi = () => post<string>(TICKET_BOOK_URL.share);
+export const getShareApi = (identifier: string) =>
+  get<SharedTicketBooks>(TICKET_BOOK_URL.getShare(identifier));
