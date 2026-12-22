@@ -24,6 +24,8 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     }
     Optional<Performance> findByKopisId(String kopisId);
 
+    List<Performance> findAllByKopisIdIn(List<String> kopisIds);
+
     Optional<Performance> findFirstByKopisIdIsNullAndPerformanceNameAndVenueAndStartDate(
             String performanceName, String venue, LocalDate startDate);
 
@@ -32,7 +34,6 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findAllByIdIn(List<Long> performanceIds);
     @Query("SELECT p FROM Performance p WHERE p.state = :state ORDER BY function('RAND')")
     List<Performance> findAllByState(@Param("state") String state);
-    List<Performance> findAllByStateOrState(String currentPerformances, String upcomingPerformances);
     Optional<Performance> findByPerformanceNameAndVenue(String performanceName, String venue);
     @Query("SELECT p FROM Performance p WHERE :today BETWEEN p.startDate AND p.endDate")
     List<Performance> findPerformancesByDate(@Param("today") LocalDate today);

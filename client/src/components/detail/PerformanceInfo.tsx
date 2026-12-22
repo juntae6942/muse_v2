@@ -3,19 +3,14 @@ import { StyleSheet, View } from 'react-native';
 import type { PerformanceDetail } from '@/api/performanceApi';
 import { Text } from '@/components/common/Text';
 import { GRAY0, GRAY4 } from '@/constants/colors';
-
-const formatDate = (date: string) => date.replaceAll('-', '.');
+import { formatPeriod } from '@/utils/date';
 
 // 웹 detail/Info.jsx
 export function PerformanceInfo({ performance }: { performance: PerformanceDetail }) {
   const { startDate, endDate, venue, performanceTime, limitAge, castMembers, entertainment } =
     performance;
-  const period =
-    startDate === endDate
-      ? formatDate(startDate)
-      : `${formatDate(startDate)} ~ ${formatDate(endDate)}`;
   const rows = [
-    { label: '공연 기간', value: period },
+    { label: '공연 기간', value: formatPeriod(startDate, endDate) },
     { label: '공연장', value: venue },
     // 웹에는 '러닝 타임'으로 표시되지만 실제 값은 공연 요일과 시간
     { label: '공연 시간', value: performanceTime },
