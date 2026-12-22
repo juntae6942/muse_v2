@@ -27,7 +27,6 @@ function RootNavigator() {
         <Stack.Screen name="preference" />
         <Stack.Screen name="ticket-book/[ticketBookId]" />
         <Stack.Screen name="ticket-book/create/[performanceId]" />
-        <Stack.Screen name="ticket-book/cast-search/[performanceId]" />
       </Stack.Protected>
 
       {/* 웹 PublicRoute 에 해당: 로그인 전에만 접근 */}

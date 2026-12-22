@@ -42,3 +42,16 @@ export const GENRE_MAP: Record<string, string> = {
   ETC_MUSICAL: '기타 뮤지컬',
   LICENSE: '라이선스',
 };
+
+// 백엔드 GenreType 에 없어 저장할 수 없는 장르
+const UNSUPPORTED_GENRES = [
+  'ORIGINAL_OR_INTERNATIONAL',
+  'CREATIVE_MUSICAL',
+  'NUMBER_PERFORMANCE',
+  'ETC_MUSICAL',
+  'LICENSE',
+];
+
+export const SELECTABLE_GENRES = Object.entries(GENRE_MAP).filter(
+  ([key]) => !UNSUPPORTED_GENRES.includes(key),
+);
