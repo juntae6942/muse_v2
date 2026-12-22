@@ -4,10 +4,10 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { getPosterSource } from '@/api/performanceApi';
 import type { TicketBook } from '@/api/ticketBookApi';
-import { Button } from '@/components/common/Button';
+import { EmptyState } from '@/components/common/EmptyState';
 import { Text } from '@/components/common/Text';
 import { EmptyTicketBook } from '@/components/icons/EmptyTicketBook';
-import { GRAY1, GRAY2, GRAY4, NAVY } from '@/constants/colors';
+import { GRAY1, GRAY2, NAVY } from '@/constants/colors';
 
 interface TicketBookListProps {
   ticketBooks: TicketBook[];
@@ -25,21 +25,13 @@ export function TicketBookList({ ticketBooks, onSelect }: TicketBookListProps) {
       columnWrapperStyle={styles.columns}
       contentContainerStyle={styles.list}
       ListEmptyComponent={
-        <View style={styles.empty}>
-          <EmptyTicketBook />
-          <Text weight="BOLD" style={styles.emptyTitle}>
-            기록된 공연이 없어요
-          </Text>
-          <Text size={12} color={GRAY4}>
-            내가 본 공연을 티켓북으로 남겨 추억해보세요
-          </Text>
-          <Button
-            title="공연 기록하고 티켓북 만들기"
-            size={12}
-            style={styles.emptyButton}
-            onPress={() => router.navigate('/search')}
-          />
-        </View>
+        <EmptyState
+          icon={<EmptyTicketBook />}
+          title="기록된 공연이 없어요"
+          description="내가 본 공연을 티켓북으로 남겨 추억해보세요"
+          buttonTitle="공연 기록하고 티켓북 만들기"
+          onPress={() => router.navigate('/search')}
+        />
       }
       renderItem={({ item }) => (
         <Pressable accessibilityRole="button" style={styles.item} onPress={() => onSelect(item.id)}>
@@ -80,7 +72,4 @@ const styles = StyleSheet.create({
     borderRightColor: GRAY2,
     backgroundColor: GRAY1,
   },
-  empty: { alignItems: 'center', marginTop: 100 },
-  emptyTitle: { marginTop: 26, marginBottom: 8 },
-  emptyButton: { height: 40, marginTop: 16, borderRadius: 30 },
 });

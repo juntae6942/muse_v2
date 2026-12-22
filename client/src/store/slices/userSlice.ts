@@ -27,6 +27,12 @@ export const userSlice = createSlice({
     setName: (state, action: PayloadAction<string>) => {
       state.value.username = action.payload;
     },
+    setUserInfo: (
+      state,
+      action: PayloadAction<Pick<UserState, 'username' | 'userTier' | 'tierImageUrl'>>,
+    ) => {
+      Object.assign(state.value, action.payload);
+    },
     login: (state, action: PayloadAction<UserState>) => {
       state.value = action.payload;
     },
@@ -41,5 +47,5 @@ export const userSlice = createSlice({
   },
 });
 
-export const { setName, login, logout, setToken } = userSlice.actions;
+export const { setName, setUserInfo, login, logout, setToken } = userSlice.actions;
 export default userSlice.reducer;

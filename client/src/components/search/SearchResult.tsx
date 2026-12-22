@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import type { ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { getPosterSource, type Performance } from '@/api/performanceApi';
@@ -9,13 +10,15 @@ import { formatPeriod } from '@/utils/date';
 interface SearchResultProps {
   performances: Performance[];
   onSelect: (id: number) => void;
+  empty?: ReactElement;
 }
 
 // 웹 search/SearchResult.jsx. 이름이 같은 지역 공연이 많아 제작사 대신 공연장과 기간을 보여준다
-export function SearchResult({ performances, onSelect }: SearchResultProps) {
+export function SearchResult({ performances, onSelect, empty }: SearchResultProps) {
   return (
     <FlatList
       data={performances}
+      ListEmptyComponent={empty}
       keyExtractor={({ id }) => String(id)}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
