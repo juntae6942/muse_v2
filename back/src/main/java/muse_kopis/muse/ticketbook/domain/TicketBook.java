@@ -74,8 +74,12 @@ public class TicketBook {
         this.castMembers = request.castMembers();
     }
 
+    public boolean isOwnedBy(Long memberId) {
+        return oauthMember.id().equals(memberId);
+    }
+
     public void validate(OauthMember oauthMember) {
-        if (!this.oauthMember.equals(oauthMember)){
+        if (!isOwnedBy(oauthMember.id())) {
             throw new UnAuthorizationException("티켓북 삭제 권한이 없습니다.");
         }
     }

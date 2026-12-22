@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.Auth;
 import muse_kopis.muse.ticketbook.application.TicketBookService;
-import muse_kopis.muse.ticketbook.infra.config.FrontURLConfig;
 import muse_kopis.muse.ticketbook.domain.dto.MonthDto;
 import muse_kopis.muse.ticketbook.domain.dto.ShareablePage;
 import muse_kopis.muse.ticketbook.domain.dto.TicketBookCalender;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Slf4j
 @RestController
@@ -33,7 +33,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/ticketBooks")
 public class TicketBookController {
 
-    private final FrontURLConfig frontURLConfig;
     private final TicketBookService ticketBookService;
 
     /**
@@ -49,18 +48,6 @@ public class TicketBookController {
     }
 
     /**
-     * @apiNote Shared TicketBook Detail
-     * @param String identifier
-     * @return TicketBookResponse
-     */
-    @Operation(summary = "티켓북 공유 페이지 상세 조회",
-            description = "url을 가지고 공유한 티켓북의 상세 내용을 조회합니다.")
-    @GetMapping("/share/detail/{identifier}")
-    public ResponseEntity<TicketBookResponse> getSharedTicketBook(@PathVariable String identifier) {
-        return ResponseEntity.ok().body(ticketBookService.getSharedTicketBook(identifier));
-    }
-
-    /**
      * @apiNote TicketBook Share
      * @param Long memberId (JWT Token)
      * @return String
@@ -69,7 +56,11 @@ public class TicketBookController {
             description = "memberId를 이용하여 공유할 티켓북 페이지 url을 만듭니다.")
     @PostMapping("/share")
     public ResponseEntity<String> generateSharedTicketBookLink(@Auth Long memberId) {
-        return ResponseEntity.ok().body(frontURLConfig.url()+"ticketBooks/share/"+ticketBookService.generateLink(memberId));
+        String identifier = ticketBookService.generateLink(memberId);
+        return ResponseEntity.ok().body(ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/share/{identifier}")
+                .buildAndExpand(identifier)
+                .toUriString());
     }
 
     /**
@@ -86,14 +77,15 @@ public class TicketBookController {
 
     /**
      * @apiNote TicketBook Detail
+     * @param Long memberId (JWT Token)
      * @param Long ticketBookId
      * @return TicketBookResponse
      */
     @Operation(summary = "티켓북 상세 조회",
             description = "사용자가 저장한 티켓북을 상세 조회합니다.")
     @GetMapping("/{ticketBookId}")
-    public ResponseEntity<TicketBookResponse> ticketBook(@PathVariable Long ticketBookId) {
-        return ResponseEntity.ok().body(ticketBookService.getTicketBook(ticketBookId));
+    public ResponseEntity<TicketBookResponse> ticketBook(@Auth Long memberId, @PathVariable Long ticketBookId) {
+        return ResponseEntity.ok().body(ticketBookService.getTicketBook(memberId, ticketBookId));
     }
 
     /**
