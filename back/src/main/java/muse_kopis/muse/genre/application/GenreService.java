@@ -27,13 +27,6 @@ public class GenreService {
     private final PerformanceRepository performanceRepository;
     private final ApplicationEventPublisher eventPublisher;
 
-    public void saveGenre(String performanceName, GenreType genreType) {
-        List<Performance> performances = performanceRepository.findByPerformanceName(performanceName);
-        for (Performance performance : performances) {
-            genreRepository.save(new Genre(performance, genreType));
-        }
-    }
-
     public void saveGenre(Long performanceId, List<GenreType> genreTypes) {
         Performance performance = performanceRepository.getByPerformanceId(performanceId);
         genreTypes.forEach(genreType -> genreRepository.save(new Genre(performance, genreType)));

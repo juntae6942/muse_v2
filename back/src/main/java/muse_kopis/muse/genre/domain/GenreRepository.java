@@ -19,6 +19,7 @@ public interface GenreRepository extends JpaRepository<Genre, Long> {
     }
     List<Genre> findAllByPerformance(Performance performance);
     List<Genre> findAllByGenre(GenreType genreType);
+    List<Genre> findAllByGenreInAndPerformanceState(List<GenreType> genreTypes, String state);
     @Query("SELECT g.genre " +
             "FROM Genre g " +
             "WHERE g.performance = :performance " +

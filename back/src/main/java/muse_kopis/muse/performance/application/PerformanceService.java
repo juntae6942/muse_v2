@@ -7,11 +7,12 @@ import java.time.chrono.ChronoLocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
 import muse_kopis.muse.auth.oauth.domain.OauthMemberRepository;
@@ -19,7 +20,10 @@ import muse_kopis.muse.common.api.FetchFailException;
 import muse_kopis.muse.performance.domain.Performance;
 import muse_kopis.muse.performance.domain.PerformanceRepository;
 import muse_kopis.muse.performance.domain.dto.PerformanceResponse;
+import muse_kopis.muse.genre.application.GenreTable;
+import muse_kopis.muse.genre.domain.Genre;
 import muse_kopis.muse.genre.domain.GenreRepository;
+import muse_kopis.muse.genre.domain.GenreType;
 import muse_kopis.muse.usergenre.domain.UserGenre;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
 import org.springframework.core.io.ByteArrayResource;
@@ -106,12 +110,19 @@ public class PerformanceService {
     public List<PerformanceResponse> recommendPerformance(Long memberId) {
         OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
         UserGenre userGenre = userGenreRepository.getUserGenreByOauthMember(oauthMember);
-        // 취향 분석 전이면 장르가 null 이라 제외한다 (null 로 조회하면 장르 미분류 공연이 추천됨)
-        return Stream.of(userGenre.favorite(), userGenre.second(), userGenre.third())
-                .filter(Objects::nonNull)
-                .distinct()
-                .flatMap(genre -> performanceRepository.findAllByGenreType(genre).stream())
-                .filter(performance -> CURRENT.equals(performance.getState()))
+        List<GenreType> favorites = userGenre.favorites();
+        // 좋아하는 장르와 많이 겹칠수록, 그중에서도 순위가 높은 장르일수록 먼저 추천한다
+        Map<Performance, Integer> scores = new LinkedHashMap<>();
+        genreRepository.findAllByGenreInAndPerformanceState(favorites, CURRENT).stream()
+                .collect(Collectors.groupingBy(Genre::getPerformance, LinkedHashMap::new,
+                        Collectors.mapping(Genre::getGenre, Collectors.toSet())))
+                .forEach((performance, genres) -> scores.put(performance,
+                        genres.stream().mapToInt(genre -> favorites.size() - favorites.indexOf(genre)).sum()));
+        Set<String> titles = new HashSet<>(); // 같은 작품의 지역 공연은 하나만 보여준다
+        return scores.entrySet().stream()
+                .sorted(Map.Entry.<Performance, Integer>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .filter(performance -> titles.add(GenreTable.normalize(performance.getPerformanceName())))
                 .limit(7)
                 .map(PerformanceResponse::from)
                 .toList();
