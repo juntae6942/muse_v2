@@ -2,6 +2,9 @@
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
+// 카카오 로그인 후 앱으로 돌아오는 딥링크. 백엔드 OauthController 의 값과 같아야 함
+export const KAKAO_APP_REDIRECT_URI = 'musee://oauth/redirected/kakao';
+
 export const USER_GENRE_URL = {
   onboarding: '/users/genre/onboarding',
 };

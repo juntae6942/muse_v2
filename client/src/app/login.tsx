@@ -1,11 +1,13 @@
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header } from '@/components/common/Header';
 import { Text } from '@/components/common/Text';
-import { API_BASE_URL } from '@/constants/api';
+import { API_BASE_URL, KAKAO_APP_REDIRECT_URI } from '@/constants/api';
+import { useAuth } from '@/hooks/useAuth';
 
 const TICKETBOOKS = [
   require('../../assets/images/loginTicketbook1.png'),
@@ -24,12 +26,23 @@ const RANKS = [
 // 웹 pages/Login.jsx 를 옮긴 화면. 캐러셀은 우선 가로 스크롤로 대체
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
+  const { handleOAuthKakao } = useAuth();
 
-  const handleLogin = () => {
-    // TODO: 모바일 카카오 로그인 방식 확정 후 교체
-    //  (expo-auth-session/expo-web-browser 로 인증 세션 열기, 또는 카카오 네이티브 SDK)
-    //  백엔드 리다이렉트 URI 를 musee://oauth/redirected/kakao 로 받을 수 있게 맞춰야 함
-    Linking.openURL(`${API_BASE_URL}/oauth/kakao`);
+  // 카카오 → 백엔드(/oauth/redirected/kakao) → 앱 딥링크 순으로 돌아오며, 인증 창이 결과 URL 을 넘겨줌
+  const handleLogin = async () => {
+    const result = await WebBrowser.openAuthSessionAsync(
+      `${API_BASE_URL}/oauth/kakao`,
+      KAKAO_APP_REDIRECT_URI,
+    );
+    // 사용자가 인증 창을 직접 닫은 경우
+    if (result.type !== 'success') return;
+
+    const { code, error } = Linking.parse(result.url).queryParams ?? {};
+    if (typeof code === 'string') {
+      await handleOAuthKakao(code);
+    } else if (error !== 'access_denied') {
+      Alert.alert('로그인에 실패했어요', '잠시 후 다시 시도해 주세요.');
+    }
   };
 
   return (

@@ -25,7 +25,8 @@
           "imageWidth": 160
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
