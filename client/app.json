@@ -12,7 +12,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.musee.app"
+      "bundleIdentifier": "com.muse-v2.app"
     },
     "plugins": [
       "expo-router",
