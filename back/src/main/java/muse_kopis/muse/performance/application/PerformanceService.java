@@ -8,14 +8,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.chrono.ChronoLocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
 import muse_kopis.muse.auth.oauth.domain.OauthMemberRepository;
@@ -34,7 +35,6 @@ import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse;
 import muse_kopis.muse.performance.domain.dto.PerformanceResponse;
 import muse_kopis.muse.genre.domain.Genre;
 import muse_kopis.muse.genre.domain.GenreRepository;
-import muse_kopis.muse.genre.domain.GenreType;
 import muse_kopis.muse.usergenre.domain.UserGenre;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
 import org.apache.commons.text.similarity.LevenshteinDistance;
@@ -187,44 +187,27 @@ public class PerformanceService {
     public List<PerformanceResponse> recommendPerformance(Long memberId) {
         OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
         UserGenre userGenre = userGenreRepository.getUserGenreByOauthMember(oauthMember);
-        GenreType favorite = userGenre.favorite();
-        GenreType second = userGenre.second();
-        GenreType third = userGenre.third();
-        List<Performance> result = performanceRepository.findAllByGenreType(favorite).stream()
+        // 취향 분석 전이면 장르가 null 이라 제외한다 (null 로 조회하면 장르 미분류 공연이 추천됨)
+        return Stream.of(userGenre.favorite(), userGenre.second(), userGenre.third())
+                .filter(Objects::nonNull)
                 .distinct()
-                .filter(performance -> performance.getState().equals(CURRENT))
-                .collect(Collectors.toList());
-        fillPerformanceList(result, second);
-        fillPerformanceList(result, third);
-        return result.stream()
-                .map(PerformanceResponse::from)
+                .flatMap(genre -> performanceRepository.findAllByGenreType(genre).stream())
+                .filter(performance -> CURRENT.equals(performance.getState()))
                 .limit(7)
+                .map(PerformanceResponse::from)
                 .toList();
-    }
-
-    private void fillPerformanceList(List<Performance> result, GenreType genre) {
-        List<Performance> performances = performanceRepository.findAllByGenreType(genre);
-        if (result.size() < 7 && !performances.isEmpty()) {
-            result.addAll(performances.stream()
-                    .distinct()
-                    .filter(p -> p.getState().equals(CURRENT))
-                    .limit(7 - result.size())
-                    .toList());
-        }
     }
 
     @Transactional
     public Set<PerformanceResponse> getRandomPerformance(Long memberId) {
         oauthMemberRepository.getByOauthMemberId(memberId);
-        List<Performance> performances = performanceRepository.findAllByState(CURRENT);
-        Set<PerformanceResponse> responses = new HashSet<>();
-        while (responses.size() < 7){
-            if (!performances.isEmpty()) {
-                Random random = new Random();
-                responses.add(PerformanceResponse.from(performances.get(random.nextInt(performances.size()))));
-            }
-        }
-        return responses;
+        // 공연중인 작품이 7개 미만이면 있는 만큼만 반환
+        List<Performance> performances = new ArrayList<>(performanceRepository.findAllByState(CURRENT));
+        Collections.shuffle(performances);
+        return performances.stream()
+                .limit(7)
+                .map(PerformanceResponse::from)
+                .collect(Collectors.toSet());
     }
 
     public ByteArrayResource getPosterImage(Long performanceId) {
