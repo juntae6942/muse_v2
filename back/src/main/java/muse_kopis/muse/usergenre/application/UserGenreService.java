@@ -1,8 +1,10 @@
 package muse_kopis.muse.usergenre.application;
 
 import jakarta.transaction.Transactional;
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.auth.oauth.domain.OauthMember;
@@ -11,7 +13,9 @@ import muse_kopis.muse.performance.domain.Performance;
 import muse_kopis.muse.performance.domain.PerformanceRepository;
 import muse_kopis.muse.performance.domain.dto.PerformanceResponse;
 import muse_kopis.muse.genre.domain.Genre;
+import muse_kopis.muse.genre.application.GenreTable;
 import muse_kopis.muse.genre.domain.GenreRepository;
+import muse_kopis.muse.genre.domain.GenreType;
 import muse_kopis.muse.ticketbook.domain.dto.UserGenreEvent;
 import muse_kopis.muse.usergenre.domain.UserGenre;
 import muse_kopis.muse.usergenre.domain.UserGenreRepository;
@@ -23,6 +27,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UserGenreService {
 
+    private static final int ONBOARDING_SIZE = 30;
+
+    private final GenreTable genreTable;
     private final GenreRepository genreRepository;
     private final UserGenreRepository userGenreRepository;
     private final PerformanceRepository performanceRepository;
@@ -66,12 +73,24 @@ public class UserGenreService {
 
     @Transactional
     public List<PerformanceResponse> showOnboarding() {
-        List<Long> performanceIds = Arrays.asList(
-                38L, 103L, 118L, 124L, 134L, 139L, 170L, 177L, 181L, 194L,
-                202L, 243L, 252L, 255L, 260L, 280L, 300L, 305L, 324L, 395L,
-                436L, 460L, 463L, 481L, 722L, 884L, 924L, 1000L, 1161L, 1235L
-        );
-        List<Performance> performances = performanceRepository.findAllByIdIn(performanceIds);
-        return performances.stream().map(PerformanceResponse::from).toList();
+        // 장르 표의 위쪽부터, 지역 공연이 여러 개인 작품은 하나만 보여준다
+        Map<String, Performance> performances = new HashMap<>();
+        performanceRepository.findAll().forEach(performance ->
+                genreTable.titleOf(performance.getPerformanceName())
+                        .ifPresent(title -> performances.putIfAbsent(title, performance)));
+        return genreTable.titles().stream()
+                .map(performances::get)
+                .filter(Objects::nonNull)
+                .limit(ONBOARDING_SIZE)
+                .map(PerformanceResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public List<GenreType> favoriteGenres(Long memberId) {
+        OauthMember oauthMember = oauthMemberRepository.getByOauthMemberId(memberId);
+        return userGenreRepository.findByOauthMember(oauthMember)
+                .map(UserGenre::favorites)
+                .orElse(List.of());
     }
 }

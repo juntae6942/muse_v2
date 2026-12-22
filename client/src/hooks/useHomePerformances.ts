@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   getRandomPerformanceApi,
@@ -40,6 +41,26 @@ export const useHomePerformances = () => {
       active = false;
     };
   }, []);
+
+  // 취향을 바꾸거나 티켓북을 쓰면 추천이 달라지므로, 홈으로 돌아올 때 추천만 다시 받는다
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      let active = true;
+      getRecommendPerformanceApi()
+        .then(({ data }) => {
+          if (active) setHome((current) => ({ ...current, recommended: data }));
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const refresh = useCallback(async () => {
     setRefreshing(true);

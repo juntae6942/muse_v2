@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -153,7 +153,15 @@ public class UserGenre {
     }
 
     private void updateFavoriteGenre() {
-        Map<GenreType, Integer> genreWeights = new HashMap<>();
+        List<GenreType> favorites = favorites();
+        favorite = favorites.get(0);
+        second = favorites.size() > 1 ? favorites.get(1) : null;
+        third = favorites.size() > 2 ? favorites.get(2) : null;
+    }
+
+    /** 점수가 높은 순서대로 최대 3개. 고른 적 없는 장르는 넣지 않는다 */
+    public List<GenreType> favorites() {
+        Map<GenreType, Integer> genreWeights = new EnumMap<>(GenreType.class);
         genreWeights.put(GenreType.CRIME, crime);
         genreWeights.put(GenreType.FANTASY, fantasy);
         genreWeights.put(GenreType.FAIRY_TALE, fairyTale);
@@ -185,24 +193,12 @@ public class UserGenre {
         genreWeights.put(GenreType.RELIGION, religion);
         genreWeights.put(GenreType.CLASSIC_NOVEL, classicNovel);
         genreWeights.put(GenreType.TALK_CONCERT, talkConcert);
-        List<Entry<GenreType, Integer>> collect = genreWeights.entrySet().stream()
+        return genreWeights.entrySet().stream()
+                .filter(entry -> entry.getValue() > 0)
                 .sorted(Entry.comparingByValue(Comparator.reverseOrder()))
-                .limit(3).toList();
-        favorite = collect.get(0).getKey();
-        second = collect.get(1).getKey();
-        third = collect.get(2).getKey();
-    }
-
-    public GenreType favorite() {
-        return favorite;
-    }
-
-    public GenreType second() {
-        return second;
-    }
-
-    public GenreType third() {
-        return third;
+                .limit(3)
+                .map(Entry::getKey)
+                .toList();
     }
 
     public List<FavoriteActor> favoriteActors() {

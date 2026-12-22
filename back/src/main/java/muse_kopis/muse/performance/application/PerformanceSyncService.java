@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import muse_kopis.muse.actor.domain.CastMember;
 import muse_kopis.muse.actor.domain.CastMemberRepository;
 import muse_kopis.muse.common.api.FetchFailException;
+import muse_kopis.muse.genre.application.GenreClassifier;
 import muse_kopis.muse.performance.domain.Performance;
 import muse_kopis.muse.performance.domain.PerformanceRepository;
 import muse_kopis.muse.performance.domain.dto.KOPISPerformanceDetailResponse.Detail;
@@ -31,6 +32,7 @@ public class PerformanceSyncService {
 
     private final KopisClient kopisClient;
     private final PerformanceService performanceService;
+    private final GenreClassifier genreClassifier;
     private final PerformanceRepository performanceRepository;
     private final CastMemberRepository castMemberRepository;
     private final TransactionTemplate transaction;
@@ -39,12 +41,14 @@ public class PerformanceSyncService {
     public PerformanceSyncService(
             KopisClient kopisClient,
             PerformanceService performanceService,
+            GenreClassifier genreClassifier,
             PerformanceRepository performanceRepository,
             CastMemberRepository castMemberRepository,
             PlatformTransactionManager transactionManager
     ) {
         this.kopisClient = kopisClient;
         this.performanceService = performanceService;
+        this.genreClassifier = genreClassifier;
         this.performanceRepository = performanceRepository;
         this.castMemberRepository = castMemberRepository;
         this.transaction = new TransactionTemplate(transactionManager);
@@ -68,6 +72,7 @@ public class PerformanceSyncService {
             Set<String> ids = fetchIds();
             int saved = saveAll(ids);
             performanceService.performanceStateUpdate();
+            genreClassifier.classify();
             log.info("KOPIS 공연 수집 완료: 조회 {}건, 저장 {}건", ids.size(), saved);
         } catch (Exception e) {
             log.error("KOPIS 공연 수집 실패: {}", e.getMessage());
