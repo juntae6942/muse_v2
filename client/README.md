@@ -9,6 +9,8 @@
 
 ## 실행
 
+Node.js 22.13 이상이 필요합니다. nvm 을 쓰면 `nvm use` 로 `.nvmrc` 버전을 사용할 수 있습니다.
+
 ```bash
 npm install
 cp .env.example .env      # EXPO_PUBLIC_API_BASE_URL=http://<PC IP>:8080
