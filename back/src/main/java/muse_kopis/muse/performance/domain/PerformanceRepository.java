@@ -31,6 +31,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
             String performanceName, String venue, LocalDate startDate);
 
     List<Performance> findAllByPerformanceNameContains(String search);
+    boolean existsByPerformanceNameContains(String search);
     List<Performance> findByPerformanceName(String performanceName);
     List<Performance> findAllByIdIn(List<Long> performanceIds);
     @Query("SELECT p FROM Performance p WHERE p.state = :state ORDER BY function('RAND')")
