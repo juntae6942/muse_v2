@@ -42,10 +42,8 @@ public class PerformanceService {
     private final UserGenreRepository userGenreRepository;
     private final OauthMemberRepository oauthMemberRepository;
     private final GenreRepository genreRepository;
-    private final KopisClient kopisClient;
+    private final PopularRanking popularRanking;
     private final RestTemplate restTemplate;
-    private List<String> popularIds = List.of();
-    private LocalDateTime popularFetchedAt;
     private final static int CURATION_SIZE = 7;
     private final static int PAGE_SIZE = 20; // 전체보기 한 페이지. 앱의 PERFORMANCE_PAGE_SIZE 와 같아야 함
     private final static int UPCOMING_MIN_DAYS = 30; // 하루 이틀 하는 지역 공연을 거르기 위한 최소 공연 기간
@@ -57,13 +55,13 @@ public class PerformanceService {
             UserGenreRepository userGenreRepository,
             OauthMemberRepository oauthMemberRepository,
             GenreRepository genreRepository,
-            KopisClient kopisClient
+            PopularRanking popularRanking
     ) {
         this.performanceRepository = performanceRepository;
         this.userGenreRepository = userGenreRepository;
         this.oauthMemberRepository = oauthMemberRepository;
         this.genreRepository = genreRepository;
-        this.kopisClient = kopisClient;
+        this.popularRanking = popularRanking;
         this.restTemplate = new RestTemplate();
     }
 
@@ -90,23 +88,13 @@ public class PerformanceService {
 
     @Transactional
     public List<PerformanceResponse> fetchPopularPerformance(Integer page) {
-        List<String> ids = popularKopisIds();
+        List<String> ids = popularRanking.ids(); // KOPIS 를 기다리지 않는다
         return performanceRepository.findAllByKopisIdIn(ids).stream()
                 .sorted(Comparator.comparingInt(performance -> ids.indexOf(performance.getKopisId())))
                 .skip(pageRequest(page).getOffset())
                 .limit(pageRequest(page).getPageSize())
                 .map(PerformanceResponse::from)
                 .toList();
-    }
-
-    // 예매 순위는 하루 단위로 집계되므로, 화면을 열 때마다 KOPIS 를 호출하지 않도록 잠시 보관한다
-    private synchronized List<String> popularKopisIds() {
-        if (popularIds.isEmpty() || popularFetchedAt.isBefore(LocalDateTime.now().minusHours(1))) {
-            LocalDate today = LocalDate.now();
-            popularIds = kopisClient.fetchBoxOfficeIds(today.minusDays(KopisClient.MAX_DAYS - 1), today);
-            popularFetchedAt = LocalDateTime.now();
-        }
-        return popularIds;
     }
 
     @Transactional
