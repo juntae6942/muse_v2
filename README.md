@@ -27,7 +27,7 @@ muse_v2/
 **back**
 ```bash
 cp .env-sample .env    # 저장소 루트에서 실행, 값 채우기
-docker compose up -d   # 로컬 MySQL
+docker compose up -d   # 로컬 MySQL, Redis(연관 검색어)
 cd back
 ./gradlew bootRun
 ```

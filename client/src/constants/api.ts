@@ -25,6 +25,12 @@ export const PERFORMANCE_URL = {
   custom: '/performances/custom',
 };
 
+// 연관 검색어
+export const SEARCH_URL = {
+  suggestions: '/search/suggestions',
+  terms: '/search/terms',
+};
+
 export const REVIEW_URL = {
   review: '/reviews',
   public: (performanceId: number | string) => `/reviews/public/${performanceId}`,
