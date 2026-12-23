@@ -1,3 +1,6 @@
+# 프로젝트 이름을 고정해야 폴더가 바뀌어도 같은 DB 볼륨을 쓴다
+name: muse_back
+
 services:
   db:
     image: mysql:8.0
