@@ -21,10 +21,10 @@ import org.junit.jupiter.api.Test;
 class PerformanceServiceTest {
 
     private final PerformanceRepository performanceRepository = mock(PerformanceRepository.class);
-    private final KopisClient kopisClient = mock(KopisClient.class);
+    private final PopularRanking popularRanking = mock(PopularRanking.class);
     private final PerformanceService performanceService = new PerformanceService(
             performanceRepository, mock(UserGenreRepository.class), mock(OauthMemberRepository.class),
-            mock(GenreRepository.class), kopisClient);
+            mock(GenreRepository.class), popularRanking);
 
     @Test
     @DisplayName("홈의 개막 예정 작품은 7편까지 주고 같은 작품의 지역 공연은 하나로 합친다")
@@ -43,7 +43,7 @@ class PerformanceServiceTest {
     @DisplayName("인기 작품은 홈에 7편, 전체보기에 20편씩 순위대로 준다")
     void popularPages() {
         List<String> ids = LongStream.rangeClosed(1, 25).mapToObj(id -> "PF" + id).toList();
-        when(kopisClient.fetchBoxOfficeIds(any(), any())).thenReturn(ids);
+        when(popularRanking.ids()).thenReturn(ids);
         when(performanceRepository.findAllByKopisIdIn(ids)).thenReturn(
                 LongStream.rangeClosed(1, 25).mapToObj(id -> performance(26 - id, "작품")).toList());
 
