@@ -33,7 +33,8 @@ export function Suggestions({ terms, onSelect }: SuggestionsProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexGrow: 0 },
+  // 결과 목록이 길어도 눌려서 글자가 잘리지 않게 한다
+  row: { flexGrow: 0, flexShrink: 0 },
   content: { paddingHorizontal: 18, paddingTop: 10, gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: GRAY1 },
 });
